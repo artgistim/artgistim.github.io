@@ -160,12 +160,6 @@
 
     .module-section.active {
       display: block;
-      animation: fadeIn 0.2s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
     }
 
     .hero-banner {
@@ -239,6 +233,30 @@
     .matrix-table .heat-zero { background: var(--rose-soft); color: #9f1239; }
     .matrix-value { display: block; font-weight: 700; }
     .matrix-select { max-width: 20rem; }
+    .chapter-intro { max-width: 76ch; margin: 0 0 18px; color: var(--text-muted); }
+    .chapter-next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; margin: 24px 0; }
+    .chapter-next p { margin: 0; }
+    .lesson-bars { display: grid; gap: 12px; }
+    .lesson-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; }
+    .lesson-track { grid-column: 1 / -1; display: flex; height: 12px; overflow: hidden; border-radius: 999px; background: var(--surface-alt); }
+    .lesson-track span { height: 100%; transition: width 0.2s ease; }
+    .lesson-track .within { background: #0f766e; }
+    .lesson-track .outside { background: #e98a29; }
+    .lesson-track .unavailable { background: #a5b4c6; }
+    .lesson-result { margin: 10px 0 0; }
+    .lesson-axis { font-variant-numeric: tabular-nums; }
+    .lesson-table th[scope="row"] { text-align: left; }
+    .lesson-note { margin: 14px 0 0; }
+    .nav-tool { border-color: transparent; }
+    .nav-tool.active { border-color: var(--primary); }
+    table.data-table.rate-table { width: max-content; min-width: 100%; }
+    .data-table.rate-table td { padding: 5px 7px; }
+    .data-table.rate-table th:first-child { position: sticky; left: 0; z-index: 1; }
+    .data-table.rate-table th[scope="row"] { white-space: normal; min-width: 7.2rem; max-width: 13rem; text-align: left; }
+    .rate-cell { min-width: 7em; width: 100%; padding: 5px 8px; text-align: right; }
+    .rate-cell span { display: block; white-space: nowrap; }
+    .rate-cell[aria-pressed="true"] { color: var(--primary-dark); border-color: var(--primary); background: var(--primary-soft); }
+    .small-screen-hint { display: none; }
     #stratDecision { scroll-margin-top: 140px; }
     #stratWeightTable input { min-width: 5em; }
     .module-section [hidden] { display: none; }
@@ -515,9 +533,36 @@
       font-family: var(--font-mono);
       font-size: 0.84rem;
       overflow-x: auto;
+      overflow-wrap: anywhere;
+      white-space: pre-line;
       margin-top: 10px;
       line-height: 1.65;
     }
+
+    .strat-formulas { padding-left: 1.6em; margin-bottom: 0; }
+    .strat-formulas li::marker { color: var(--primary-dark); font-weight: 700; }
+    .strat-formulas li + li { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .strat-formulas p { margin: 6px 0 0; }
+    .strat-formulas code {
+      display: block;
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      font-family: var(--font-mono);
+      overflow-wrap: anywhere;
+    }
+
+    .chart-example {
+      margin: 12px 0;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      overflow-wrap: anywhere;
+    }
+    .card .chart-example h4 { margin: 0 0 6px; }
+    .chart-example p { margin: 4px 0 0; }
 
     .subtabs {
       display: flex;
@@ -663,6 +708,9 @@
       .card { padding: 14px; }
       .checklist-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
       .svg-wrap svg { min-width: 410px; }
+      #newHireCi svg, #newHireRoi svg { min-width: 0; }
+      .lesson-table td, .lesson-table th { padding: 7px 8px; }
+      .small-screen-hint { display: block; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -685,13 +733,14 @@
       </div>
     </div>
     <nav class="tabs" id="mainTabs" aria-label="學習主題">
-      <button class="tab-btn active" data-tab="overview" type="button" aria-current="true" aria-controls="tab-overview">開始</button>
-      <button class="tab-btn" data-tab="stratified" type="button" aria-controls="tab-stratified">分層怎麼抽</button>
-      <button class="tab-btn" data-tab="samplesize" type="button" aria-controls="tab-samplesize">抽多少</button>
-      <button class="tab-btn" data-tab="bias" type="button" aria-controls="tab-bias">誰沒回</button>
-      <button class="tab-btn" data-tab="binomial" type="button" aria-controls="tab-binomial">結果會差多少</button>
-      <button class="tab-btn" data-tab="hypothesis" type="button" aria-controls="tab-hypothesis">差異怎麼看</button>
-      <button class="tab-btn" data-tab="quiz" type="button" aria-controls="tab-quiz">情境練習</button>
+      <button class="tab-btn active" data-tab="overview" type="button" aria-current="true" aria-controls="tab-overview">導覽</button>
+      <button class="tab-btn" data-tab="binomial" type="button" aria-controls="tab-binomial">1. 新人怎麼抽</button>
+      <button class="tab-btn" data-tab="stratified" type="button" aria-controls="tab-stratified">2. 小群體怎麼抽</button>
+      <button class="tab-btn" data-tab="planning" type="button" aria-controls="tab-planning">3. 誤差與回收</button>
+      <button class="tab-btn nav-tool" data-tab="samplesize" type="button" aria-controls="tab-samplesize">樣本數工具</button>
+      <button class="tab-btn nav-tool" data-tab="hypothesis" type="button" aria-controls="tab-hypothesis">進階檢定</button>
+      <button class="tab-btn nav-tool" data-tab="bias" type="button" aria-controls="tab-bias">回覆偏差</button>
+      <button class="tab-btn nav-tool" data-tab="quiz" type="button" aria-controls="tab-quiz">練習</button>
     </nav>
   </header>
 
@@ -699,14 +748,29 @@
     <!-- ==================== 模組 0：教學地圖 ==================== -->
     <section class="module-section active" id="tab-overview">
       <div class="hero-banner">
-        <h2 tabindex="-1">問卷只問一部分人，怎麼估全公司的意見？</h2>
-        <p>先從完整名單隨機抽人，再檢查有誰沒回。想看小據點時，可以多抽一些，彙總時再按各據點的員工占比計算。</p>
+        <h2 tabindex="-1">員工問卷怎麼抽，才聽得到不同群體？</h2>
+        <p>先用 1 萬名新進員工理解抽樣誤差，再練習替小群體留名額，最後把可以接受的誤差換成實際邀請人數。</p>
         <div class="btn-row">
-          <button class="btn primary" data-jump="stratified" type="button">試算各據點怎麼抽</button>
+          <button class="btn primary" data-jump="binomial" type="button">從新人抽樣開始</button>
         </div>
       </div>
 
-      <div class="intro-grid">
+      <div class="grid-3 lesson-note">
+        <button class="roadmap-card" data-jump="binomial" type="button">
+          <strong>1. 新人怎麼抽</strong>
+          <span class="muted">抽一次、重抽 20 次，看 95% 信賴區間和樣本數的關係。</span>
+        </button>
+        <button class="roadmap-card" data-jump="stratified" type="button">
+          <strong>2. 小群體怎麼抽</strong>
+          <span class="muted">先給小群體機會，再按母體占比彙總。用權數、DEFF 和等效樣本數檢查精度。</span>
+        </button>
+        <button class="roadmap-card" data-jump="planning" type="button">
+          <strong>3. 誤差與回收怎麼規劃</strong>
+          <span class="muted">對照三種抽法，在不同回收率下比較要邀請幾人。</span>
+        </button>
+      </div>
+
+      <div class="intro-grid lesson-note">
         <div class="card">
           <h3>從名單到全公司結果</h3>
           <ol class="intro-steps">
@@ -736,28 +800,73 @@
         </div>
       </div>
 
-      <div class="grid-3">
-        <button class="roadmap-card" data-jump="samplesize" type="button">
-          <strong>試算要收幾份</strong>
-          <span class="muted">公司有 5,000 人，想把抽樣誤差控制在約正負 5 個百分點，要邀請多少人？</span>
-        </button>
-        <button class="roadmap-card" data-jump="bias" type="button">
-          <strong>看誰沒回問卷</strong>
-          <span class="muted">用 100 人範例看看，當滿意和不滿意的人回覆意願不同，平均會偏到哪裡。</span>
-        </button>
-        <button class="roadmap-card" data-jump="binomial" type="button">
-          <strong>重抽幾次看結果</strong>
-          <span class="muted">公司狀況一樣，每次調查也會抽到不同的人。試試看樣本數如何影響波動。</span>
-        </button>
-      </div>
     </section>
 
     <!-- ==================== 模組 1：二項分配與問卷模擬 ==================== -->
     <section class="module-section" id="tab-binomial">
-      <h2 class="module-heading" tabindex="-1">同一家公司，重抽會差多少？</h2>
-      <div class="callout">
-        <div>假設公司滿意度一直是 70%。先抽一份 60 人的問卷，再重抽幾次，你會看到每次滿意的人數都可能不同。這種因抽到不同人產生的波動，就是抽樣誤差。這裡使用二項模型，假設每個回答獨立，且滿意機率相同。</div>
+      <h2 class="module-heading" tabindex="-1">第 1 章　從 1 萬名新進員工抽樣</h2>
+      <p class="chapter-intro">想了解「到職後是否得到足夠支持」，先用完整的新人名單隨機抽人。每位新人都有相同的被抽中機會，重抽時得到的滿意度也會有自然波動。</p>
+
+      <div class="callout teal">
+        <div class="callout-title">員工編號尾數取偶數，可以嗎？</div>
+        <div>如果編號是按到職批次、廠區或班別發放，先確認奇偶兩邊的員工組成。假如偶數全是滿意度 80% 的白班、奇數全是 60% 的夜班，兩班各半時整體是 70%，只抽偶數卻會估到 80%。要做簡單隨機抽樣，可先把完整名單隨機排序，再取前 n 人，並保留抽樣紀錄以便重現。</div>
       </div>
+
+      <div class="card">
+        <h3>先看一次調查的信賴區間</h3>
+        <p>假設 10,000 名新人的真實滿意度是 <strong>70%</strong>。一次問卷可能估到 68%，也可能估到 73%。下方實驗每次都從同一份名單重新抽人，模擬中抽到的人都回覆。</p>
+        <div class="grid-2">
+          <div>
+            <label class="control-label" for="newHireN">每次抽到的有效份數</label>
+            <select id="newHireN">
+              <option value="100">100 份</option>
+              <option value="370" selected>370 份</option>
+              <option value="740">740 份</option>
+              <option value="1480">1,480 份</option>
+            </select>
+            <div class="btn-row">
+              <button class="btn primary" id="btnNewHireDraw" type="button">抽 1 次</button>
+              <button class="btn" id="btnNewHireRepeat" type="button">重抽 20 次</button>
+            </div>
+            <p class="lesson-result" id="newHireResult" aria-live="polite"></p>
+            <p class="small">95% 指這個算區間的方法長期約有 95% 會蓋住真值。圖中的黑線固定在 70%，每一條橫線來自一次新抽樣。</p>
+          </div>
+          <div>
+            <div class="svg-wrap" id="newHireCi"></div>
+            <div class="legend-row">
+              <span class="legend-item"><span class="legend-dot" style="background:#0f766e"></span>包含 70%</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#be123c"></span>錯過 70%</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#b45309"></span>檢定基準 65%</span>
+            </div>
+          </div>
+        </div>
+        <div class="callout violet lesson-note">
+          <div class="callout-title">用同一張圖理解檢定</div>
+          <div id="newHireTest" aria-live="polite"></div>
+          <p class="small">先訂 65% 作比較基準。在對應的雙尾檢定中，整個 95% 區間都高於 65%，表示抽樣資料支持高於基準。區間含 65% 時，證據還不足以判定有差。規劃檢出特定差距時，還要另外算檢定力。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>樣本加倍，誤差會縮小多少？</h3>
+        <p>規劃時不知道滿意度，可以先用 50% 保守估算。簡單隨機抽樣下，從 1 萬名新人或 10 萬名全員抽樣，若都只看整體比例，所需份數相近。</p>
+        <div class="grid-2">
+          <div class="table-scroll" tabindex="0" aria-label="新進與全員樣本數對照">
+            <table class="data-table lesson-table">
+              <thead><tr><th scope="col">整體誤差（95%）</th><th scope="col">1 萬名新人</th><th scope="col">10 萬名全員</th></tr></thead>
+              <tbody id="newHireBudgetRows"></tbody>
+            </table>
+            <p class="small">表內是需要收回的有效份數。發放人數依預估回收率換算，第 3 章可以比較。</p>
+          </div>
+          <div>
+            <div class="svg-wrap" id="newHireRoi"></div>
+            <p class="small" id="newHireRoiNote"></p>
+          </div>
+        </div>
+      </div>
+
+      <h3>從二項分布到鐘形曲線</h3>
+      <p class="chapter-intro">每份問卷先分成「滿意」或「不滿意」，二項分布描述一批問卷會有幾人回答滿意。當抽樣占名單很小、各份回答可近似獨立，而且滿意與不滿意的預期人數都足夠時，重複抽樣得到的比例分布會越接近鐘形。這是中央極限定理的直覺。增加份數會讓比例更集中在真值附近。</p>
 
       <div class="grid-sidebar">
         <div class="card">
@@ -803,7 +912,7 @@
             <button class="btn" id="btnBinReset" type="button">清除模擬</button>
           </div>
 
-          <details class="chart-details">
+          <details class="chart-details" open>
             <summary>查看計算公式</summary>
             <div class="formula-box" id="binFormulaBox"></div>
           </details>
@@ -839,21 +948,44 @@
           <div class="callout amber" id="binBusinessInsight"></div>
         </div>
       </div>
+      <div class="chapter-next">
+        <p>下一章看整份名單一起抽時，哪些小群體容易漏掉。</p>
+        <button class="btn primary" type="button" data-jump="stratified">前往第 2 章</button>
+      </div>
     </section>
 
     <!-- ==================== 模組 2：隨機分層抽樣策略（核心） ==================== -->
     <section class="module-section" id="tab-stratified">
-      <h2 class="module-heading" tabindex="-1">怎麼抽，才能涵蓋員工的不同聲音？</h2>
+      <h2 class="module-heading" tabindex="-1">第 2 章　替小群體留名額，再用權數合併</h2>
+      <p class="chapter-intro">先決定哪些群體的意見需要聽到，再決定分到哪一層。可以全發給人很少的群體，其餘各組仍用隨機抽樣。</p>
       <div class="grid-2">
         <div class="card">
           <h3>先按地區分組，再在各區抽籤</h3>
-          <p>假設北區占 90%、南區占 10%。目標收 100 份，按人數比例分配就是北區 90 份、南區 10 份。若兩區的回收率都估 50%，就在北區名單隨機邀請 180 人，南區邀請 20 人。</p>
+          <p>以台灣 60,000 人、A 國 10,000 人、B 國和 C 國各 5,000 人、D 國 3,000 人為例。若按比例收 100 份，台灣約收 72 份、D 國約收 4 份。回收率若估 50%，D 國就要邀請約 8 人。</p>
           <p class="muted">先確認名單上有每人的員工編號和地區。如果手上只有各區的總人數，可以先試算名額，再請保管名單的同仁在各區內抽籤。完整名單讓區內每位員工都有被邀請的機會。</p>
         </div>
         <div class="card">
           <h3>想看全公司，還是每區也要單獨看？</h3>
-          <p><strong>看全公司</strong>，先試按比例抽。<strong>南區也要單獨看</strong>，可以多留份數。試選「先保留各組最低份數」，看南區份數增加多少。算全公司時，北區仍占 90%、南區占 10%。</p>
-          <p class="muted">地區分層可以管各區邀請名額。區內的不同職能、職等都有機會被抽到，實際各收幾份則會變動。比方說，南區收了 10 份，可能剛好沒有任何管理職回覆。</p>
+          <p><strong>只看整體</strong>，先試按比例抽。<strong>D 國也要單獨看</strong>，可以多留份數。試選「先保留各組最低份數」，看要多邀請多少人。合併整體結果時，D 國仍按員工占比約 3.6% 計入。</p>
+          <p class="muted">地區分層可以管各區邀請名額。區內的不同職能、職等都有機會被抽到，實際各收幾份則會變動。例如 D 國收了 10 份，可能剛好沒有任何管理職回覆。</p>
+          <p class="muted" id="stratCoverageProof"></p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>多聽小群體，再按人數比重合併</h3>
+        <p>大群體有 10,000 人、滿意度 70%，小群體有 500 人、滿意度 40%。大群體固定收 100 份。試著增加小群體的回覆，看看全體估計和等效樣本數怎麼變。</p>
+        <div class="grid-2">
+          <div>
+            <label class="control-label" for="weightLessonSmall">小群體有效回覆 <span class="control-val" id="weightLessonSmallVal">50 份</span></label>
+            <input type="range" id="weightLessonSmall" min="5" max="100" step="5" value="50">
+            <p id="weightLessonExpansion" class="lesson-result"></p>
+            <p class="small">權數等於群體人數除以實收份數。按比重合併後，小群體仍占全部員工的約 4.8%。</p>
+          </div>
+          <div>
+            <div class="lesson-bars" id="weightLessonBars"></div>
+            <p id="weightLessonPrecision" class="lesson-result" aria-live="polite"></p>
+            <p class="small">權數差很大時，Kish DEFF 會上升。用實收份數除以 DEFF，可粗估等效樣本數。實務上還要看各組回收夠不夠，以及設計本身的抽樣變異。</p>
+          </div>
         </div>
       </div>
       <div class="card">
@@ -925,10 +1057,10 @@
           <div class="control-group" id="stratBudgetControl">
             <div class="control-label">
               <label for="stratTotalN">調查目標回收份數</label>
-              <span class="control-val" id="stratTotalNVal">100 份</span>
+              <span class="control-val" id="stratTotalNVal">383 份</span>
             </div>
-            <input type="range" id="stratTotalN" min="60" max="12000" step="1" value="100">
-            <input type="number" id="stratTotalNInput" min="60" max="12000" step="1" value="100" aria-label="直接輸入目標回收份數">
+            <input type="range" id="stratTotalN" min="60" max="12000" step="1" value="383">
+            <input type="number" id="stratTotalNInput" min="60" max="12000" step="1" value="383" aria-label="直接輸入目標回收份數">
           </div>
           <div class="control-group" id="stratMethodControl">
             <div class="control-label">
@@ -961,6 +1093,11 @@
             <div class="small">這是最低回收份數設定。實際公開報告還需確認公司規則與隱私風險。</div>
           </div>
         </div>
+        <div class="control-group matrix-select">
+          <label class="control-label" for="stratSmallCensus">小群體全發門檻（人）</label>
+          <input type="number" id="stratSmallCensus" min="0" max="1000" step="1" value="30">
+          <p class="small">分層方案會邀請人數等於或低於門檻的整組員工。填 0 可停用。整體誤差使用各組目標內、預估可收到的份數計算。</p>
+        </div>
         <div class="btn-row">
           <button class="btn primary" id="btnRunStratSim" type="button">模擬抽樣 1,000 次</button>
           <button class="btn teal" id="btnRedrawDots" type="button">重抽一次看分布</button>
@@ -978,17 +1115,22 @@
           <div class="btn-row">
             <div class="matrix-select">
               <label class="control-label" for="stratErrorGoal">整體容許的抽樣誤差（95% 信賴水準）</label>
-              <select id="stratErrorGoal">
-                <option value="0.05" selected>±5 個百分點</option>
-                <option value="0.03">±3 個百分點</option>
-                <option value="0.02">±2 個百分點</option>
-                <option value="0.01">±1 個百分點</option>
-              </select>
+              <select id="stratErrorGoal"></select>
             </div>
             <button class="btn primary" id="btnFitStratBudget" type="button">試算並套用回收目標</button>
           </div>
         </div>
         <p id="stratDecisionMessage" aria-live="polite"></p>
+        <h4>比較可接受的誤差和預估回收率</h4>
+        <p class="small" id="stratRateNote"></p>
+        <p class="small small-screen-hint">左右滑動表格可以看完整回收率。</p>
+        <div class="table-scroll" tabindex="0" aria-label="誤差與回收率的邀請比較表">
+          <table class="data-table rate-table" id="stratRateTable">
+            <thead id="stratRateHead"></thead>
+            <tbody id="stratRateBody"></tbody>
+          </table>
+        </div>
+        <p class="small" id="stratRateStatus" role="status"></p>
         <p class="small">整體抽樣誤差採常態近似，假設有效回覆在各組內具有代表性。回覆偏差要另外從實際回收組成檢查。小組是否能報告，也要看該組的回收、誤差和隱私門檻。</p>
       </div>
 
@@ -1038,7 +1180,7 @@
 
       <div class="card">
         <h3>3. 回收後，算權重、DEFF 與等效樣本數</h3>
-        <p>先填每組實際收到的有效份數，再比對員工占比和回覆占比。若某組占調查對象 10%，只占回覆 5%，每份乘以 2。若事先多抽小組，讓它占回覆 20%，每份就乘以 0.5。最後算整體結果時，這組都占 10%。</p>
+        <p>填入各組實收份數，表內會顯示每份約代表幾人，以及平均為 1 的相對權數。若某組占調查對象 10%、只占回覆 5%，相對權數就是 2 倍。合併整體結果時，這組仍按員工占比 10% 計入。</p>
         <div class="btn-row">
           <button class="btn sm" id="btnDemoWeights" type="button">帶入示範回收</button>
           <button class="btn sm" id="btnClearWeights" type="button">清除回收份數</button>
@@ -1052,6 +1194,7 @@
                 <th>員工占比</th>
                 <th>實際回覆份數</th>
                 <th>回覆占比</th>
+                <th>每份約代表幾人</th>
                 <th>每份回覆的相對權重</th>
               </tr>
             </thead>
@@ -1111,22 +1254,127 @@
         </div>
       </div>
 
-      <details class="card">
+      <details class="card" id="stratFormulas" open>
         <summary>查看分層抽樣公式</summary>
-        <div class="formula-box">
-1. 奈曼最適配置（Neyman Optimal Allocation）：
-   n_h = n × (N_h · S_h) / Σ(N_k · S_k)，其中二元比例指標 S_h = √(p_h(1 - p_h))
-   ※ 若某層算出 n_h > N_h，則該層設為普查（n_h = N_h），剩餘配額遞迴分配給未滿層。
-
-2. 分層加權估計量與含有限母體校正（FPC）之標準誤：
-   p̂_st = Σ (N_h / N) · p̂_h
-   SE(p̂_st) = √[ (1 / N²) · Σ N_h² · (1 - n_h / N_h) · (p_h(1 - p_h) / n_h) ]
-
-3. 事後加權係數與 Kish 設計效應（Design Effect, DEFF）：
-   加權權重 w_h = (N_h / N) / (n_h / n)    （過度抽樣的小據點 w_h &lt; 1，避免拉歪全公司平均）
-   DEFF = (Σ n_h · w_h²) / n               （只衡量權重不均，有效樣本 n_eff = n / DEFF）
-        </div>
+        <p class="muted">N 是全體員工數，N<sub>h</sub> 是第 h 組員工數。n 是總有效份數，n<sub>h</sub> 是第 h 組的有效份數。規劃時填目標份數，回收後用實收份數。Σ 表示把各組的數值加總。</p>
+        <ol class="strat-formulas">
+          <li>
+            <strong>分配各組名額（奈曼配置）</strong>
+            <code>n<sub>h</sub> = n × (N<sub>h</sub> × S<sub>h</sub>) ÷ Σ(N<sub>k</sub> × S<sub>k</sub>)</code>
+            <code>S<sub>h</sub> = √[p<sub>h</sub> × (1 − p<sub>h</sub>)]</code>
+            <p class="muted">p<sub>h</sub> 是第 h 組的預估滿意度。員工較多或意見較分散的組，會分到較多名額。名額達到該組人數時，剩餘名額分給其他組。</p>
+          </li>
+          <li>
+            <strong>算整體加權滿意度</strong>
+            <code>p̂<sub>st</sub> = Σ[(N<sub>h</sub> ÷ N) × p̂<sub>h</sub>]</code>
+            <p class="muted">把各組問卷估出的滿意度 p̂<sub>h</sub>，乘上該組的員工占比，再加總。</p>
+          </li>
+          <li>
+            <strong>估算整體抽樣誤差</strong>
+            <code>FPC<sub>h</sub> = (N<sub>h</sub> − n<sub>h</sub>) ÷ (N<sub>h</sub> − 1)</code>
+            <code>SE(p̂<sub>st</sub>) = √{Σ[(N<sub>h</sub> ÷ N)² × FPC<sub>h</sub> × p<sub>h</sub>(1 − p<sub>h</sub>) ÷ n<sub>h</sub>]}</code>
+            <code>95% 抽樣誤差約為 ±1.96 × SE(p̂<sub>st</sub>)</code>
+            <p class="muted">每組都以無放回隨機抽樣來估算。抽到的員工占該組越多，有限母體校正（FPC）就會把抽樣誤差往下調。若該組所有人都有效回覆，該組的抽樣變異為零。</p>
+          </li>
+          <li>
+            <strong>算每份回覆代表幾人</strong>
+            <code>每份代表人數 = N<sub>h</sub> ÷ n<sub>h</sub></code>
+            <code>相對權數 w<sub>h</sub> = (N<sub>h</sub> ÷ N) ÷ (n<sub>h</sub> ÷ n)</code>
+            <p class="muted">例如一組有 500 人、收回 50 份，每份約代表 10 人。如果該組占員工 10%、只占回覆 5%，相對權數就是 2 倍。整組零回覆時，先追收或評估是否可合理併組。</p>
+          </li>
+          <li>
+            <strong>估算權數不均的影響（Kish DEFF）</strong>
+            <code>Kish DEFF = Σ(n<sub>h</sub> × w<sub>h</sub>²) ÷ n</code>
+            <p class="muted">相對權數全為 1 時，Kish DEFF 是 1。權數越不均，估計通常越依賴高權數的回覆。</p>
+          </li>
+          <li>
+            <strong>換算等效樣本數</strong>
+            <code>等效樣本數 = n ÷ Kish DEFF</code>
+            <p class="muted">例如收回 200 份，Kish DEFF 是 1.25，按權數差異估算，精度約相當於 160 份等權數回覆。正式分析還要考量分層方式、回覆情況與題目本身的變異。</p>
+          </li>
+        </ol>
       </details>
+      <div class="chapter-next">
+        <p>下一章把三種抽法放在同一張表，對照需要的邀請與回覆份數。</p>
+        <button class="btn primary" type="button" data-jump="planning">前往第 3 章</button>
+      </div>
+    </section>
+
+    <section class="module-section" id="tab-planning">
+      <h2 class="module-heading" tabindex="-1">第 3 章　用誤差和回收率決定要發幾份</h2>
+      <p class="chapter-intro">本章固定用五個地區、共 83,000 人的示範名單。先選能接受的整體誤差，再橫向看回收率。要用自己填的人數規劃，請在第 2 章試算。</p>
+
+      <div class="callout">
+        <div class="callout-title">正負 3 個百分點怎麼讀？</div>
+        <div>若估出滿意度 70%，用正負 3 個百分點可以說「區間約 67% 到 73%」。如果模擬真值是 70%，重抽時落在 67% 到 73% 外才算偏離超過 3 個百分點。當某個設計的 95% 抽樣誤差約為正負 3，且常態近似與回覆假設成立時，長期約有 5% 的抽樣結果會越過這個差距。下方可以觀察實際模擬比例。</div>
+      </div>
+
+      <div class="card">
+        <h3>先試算三種抽法的邀請量</h3>
+        <div class="grid-2">
+          <div class="control-group">
+            <label class="control-label" for="chapterPlanGoal">可接受的整體誤差（95% 信賴水準）</label>
+            <select id="chapterPlanGoal"></select>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="chapterPlanRate">預估回收率</label>
+            <select id="chapterPlanRate"></select>
+          </div>
+        </div>
+        <div class="kpi-grid" id="chapterPlanKpis"></div>
+        <p class="small small-screen-hint">左右滑動表格，或用上方回收率切換三種抽法的數字。</p>
+        <div class="table-scroll" tabindex="0" aria-label="三種抽法的邀請與回收率對照">
+          <table class="data-table rate-table lesson-table">
+            <thead id="chapterPlanHead"></thead>
+            <tbody id="chapterPlanBody"></tbody>
+          </table>
+        </div>
+        <p class="small">各格是達到同一整體誤差所需的規劃邀請量和目標有效份數。「細分」按地區 × 職能 × 職等，優先給各組 30 份目標，母體 30 人以下則全發。受到總份數或回收限制時，部分組別仍可能低於目標。精度規劃以滿意比例 50% 做保守估算。</p>
+      </div>
+
+      <div class="card">
+        <h3>同樣目標份數，重抽時會偏離多遠？</h3>
+        <p>模擬讓各地區與各組有不同的真實滿意度，並假設每位獲邀員工以同一機率回覆。三種抽法使用相同的目標回收份數，實際需要的邀請人數可能不同。完全沒回覆的分層會列為本次無法做完整加權估計。</p>
+        <div class="btn-row">
+          <div class="matrix-select">
+            <label class="control-label" for="chapterSimSize">三種抽法共同的目標份數</label>
+            <select id="chapterSimSize">
+              <option value="400">400 份</option>
+              <option value="800" selected>800 份</option>
+              <option value="1600">1,600 份</option>
+            </select>
+          </div>
+          <button class="btn primary" id="btnChapterSim" type="button">各模擬 300 次</button>
+        </div>
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-dot" style="background:#0f766e"></span>誤差在設定範圍內</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#e98a29"></span>偏離超過設定誤差</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#a5b4c6"></span>無法估計</span>
+        </div>
+        <p class="lesson-result" id="chapterSimTruth" aria-live="polite"></p>
+        <div class="lesson-bars lesson-note" id="chapterSimBars"></div>
+        <div class="table-scroll lesson-note" tabindex="0" aria-label="三種抽法的實際模擬結果">
+          <table class="data-table lesson-table" id="chapterSimTable">
+            <thead><tr><th scope="col">抽法</th><th scope="col">規劃邀請</th><th scope="col">平均實收</th><th scope="col">超出誤差</th><th scope="col">無法估計</th><th scope="col">未加權平均</th><th scope="col">按人數加權估計</th></tr></thead>
+            <tbody id="chapterSimBody"></tbody>
+          </table>
+        </div>
+        <p class="small">細分能讓更多小群體有邀請，總份數固定時，留給大群體的份數可能變少。大群體在加權後占比高，整體估計的波動就可能變大。未加權與加權欄都使用可完整彙總的輪次。正式調查要另外檢查誰沒回，以及加權後的精度。</p>
+      </div>
+
+      <div class="card">
+        <h3>真的做問卷時，再確認四件事</h3>
+        <ol class="intro-steps">
+          <li>先存一份去重的抽樣名單、各組人數、抽樣方式與日期。想單獨報告的群體要事前列出。</li>
+          <li>依目標有效份數和各組歷史回收率安排邀請。回收期間分組追蹤，特別檢查完全沒回的組與無法觸及的班別。</li>
+          <li>用實際有效份數與正確的員工人數算權數，同時看最大權數、DEFF 與等效樣本。某組完全沒回時，先追收或依實務理由併組。</li>
+          <li>要比較政策前後或兩個群體，先定有實務意義的差距，再看題目是比例或平均數、樣本是否為同一批人，並規劃檢定力。大量交叉比較時，也要考慮多重比較。</li>
+        </ol>
+        <div class="btn-row">
+          <button class="btn sm" data-jump="hypothesis" type="button">看進階檢定與檢定力</button>
+          <button class="btn sm" data-jump="bias" type="button">看回覆偏差</button>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== 模組 3：一群人要抽多少才有效益？ ==================== -->
@@ -1194,7 +1442,7 @@
             <input type="range" id="ssCost" min="0" max="1000" step="25" value="150">
           </div>
 
-          <details class="chart-details">
+          <details class="chart-details" open>
             <summary>查看計算公式</summary>
             <div class="formula-box" id="ssFormulaBox"></div>
           </details>
@@ -1288,6 +1536,7 @@
           <div>
             <div class="kpi-grid" id="htKpis"></div>
             <div class="svg-wrap" id="htChartWrap"></div>
+            <section class="chart-example" id="htChartExample" aria-label="檢定圖白話舉例"></section>
             <div class="callout emerald" id="htConclusionBox" style="margin-top:12px; margin-bottom:0"></div>
           </div>
         </div>
@@ -1336,12 +1585,13 @@
             <div class="kpi-grid" id="pwrKpis"></div>
             <div class="svg-wrap" id="pwrChartWrap"></div>
             <div class="legend-row">
-              <span class="legend-item"><span class="legend-dot" style="background:#64748b"></span>H₀ 分佈（政策其實無效）</span>
-              <span class="legend-item"><span class="legend-dot" style="background:#2563eb"></span>H₁ 分佈（政策確實提升 MDE）</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#64748b"></span>兩組真的一樣</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#2563eb"></span>兩組真的有設定的差距</span>
               <span class="legend-item"><span class="legend-dot" style="background:#e11d48"></span>α 型一錯誤（偽陽性/誤報）</span>
               <span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>β 型二錯誤（偽陰性/漏報）</span>
               <span class="legend-item"><span class="legend-dot" style="background:#10b981"></span>Power 1-β（成功抓出真實差異）</span>
             </div>
+            <section class="chart-example" id="pwrChartExample" aria-label="檢定力圖白話舉例"></section>
           </div>
         </div>
       </div>
@@ -1825,8 +2075,9 @@
           sec.classList.toggle('active', sec.id === 'tab-' + tabId);
         });
         // 觸發該分頁重繪以確保尺寸正確
-        if (tabId === 'binomial') renderBinomial();
+        if (tabId === 'binomial') { renderNewHireStudy(); renderBinomial(); }
         if (tabId === 'stratified') renderStratified();
+        if (tabId === 'planning') renderChapterPlanning();
         if (tabId === 'samplesize') renderSampleSize();
         if (tabId === 'hypothesis') { renderHypothesis(); renderPower(); }
         if (tabId === 'bias') { renderBias(); renderPostWeight(); }
@@ -1868,6 +2119,114 @@
       // =========================================================================
       // 4. 模組 1：二項分配與問卷模擬
       // =========================================================================
+      const NEW_HIRE_POPULATION = 10000;
+      const NEW_HIRE_TRUTH = 0.70;
+      const NEW_HIRE_BENCHMARK = 0.65;
+      let newHireDraws = [];
+
+      function renderNewHireStudy() {
+        const n = Number(document.getElementById('newHireN').value);
+        const counts = newHireDraws.length ? newHireDraws : [Math.round(n * 0.68)];
+        const intervals = counts.map(k => {
+          const estimate = k / n;
+          const moe = Stats.moeFPC(n, NEW_HIRE_POPULATION, 0.95, estimate);
+          const low = Math.max(0, estimate - moe);
+          const high = Math.min(1, estimate + moe);
+          return { estimate, low, high, covers: low <= NEW_HIRE_TRUTH && NEW_HIRE_TRUTH <= high };
+        });
+        const last = intervals.at(-1);
+        const hits = intervals.filter(item => item.covers).length;
+        const gap = last.estimate - NEW_HIRE_TRUTH;
+        const difference = gap === 0 ? '等於模擬真值' : `比真值${gap < 0 ? '低' : '高'} ${fmtPoints(Math.abs(gap))}`;
+        const coverage = intervals.length > 1 ? `這 ${intervals.length} 次中，有 ${hits} 次的區間包含 70%。` : '';
+        document.getElementById('newHireResult').textContent =
+          `${newHireDraws.length ? '最近一次' : '先看這筆示範'}估出 ${fmtPct(last.estimate)}，${difference}。95% 信賴區間約 ${fmtPct(last.low)} 到 ${fmtPct(last.high)}。${coverage}`;
+        document.getElementById('newHireTest').textContent = last.low > NEW_HIRE_BENCHMARK
+          ? '這次整段區間高於 65%，有證據支持新人滿意度高於 65%。'
+          : last.high < NEW_HIRE_BENCHMARK ? '這次整段區間低於 65%，有證據支持新人滿意度低於 65%。'
+          : '這次區間包含 65%，現有資料還不足以判定新人滿意度與 65% 有差。';
+
+        const min = Math.min(0.50, ...intervals.map(item => item.low));
+        const max = Math.max(0.90, ...intervals.map(item => item.high));
+        const width = 520, height = 240, pad = 34;
+        const x = value => pad + (value - min) * (width - 2 * pad) / (max - min);
+        const svg = svgEl('svg', {
+          class: 'chart lesson-axis', viewBox: `0 0 ${width} ${height}`, role: 'img',
+          'aria-label': `新人滿意度與區間，${intervals.length} 個區間有 ${hits} 個包含真值 70%`
+        });
+        for (const tick of [0.5, 0.6, 0.7, 0.8, 0.9]) {
+          svg.append(svgEl('line', { x1: x(tick), y1: 29, x2: x(tick), y2: 209, stroke: '#e2e8f0' }));
+          svg.append(svgEl('text', { x: x(tick), y: 227, 'text-anchor': 'middle', 'font-size': 14, fill: '#475569', textContent: fmtPct(tick, 0) }));
+        }
+        for (const mark of [
+          { value: NEW_HIRE_BENCHMARK, color: '#b45309', label: '基準 65%' },
+          { value: NEW_HIRE_TRUTH, color: '#0f172a', label: '真值 70%' }
+        ]) {
+          svg.append(svgEl('line', { x1: x(mark.value), y1: 24, x2: x(mark.value), y2: 209, stroke: mark.color, 'stroke-width': 2, 'stroke-dasharray': mark.value === NEW_HIRE_BENCHMARK ? '4 4' : null }));
+          svg.append(svgEl('text', { x: x(mark.value), y: 17, 'text-anchor': 'middle', 'font-size': 12, fill: mark.color, textContent: mark.label }));
+        }
+        intervals.forEach((item, i) => {
+          const y = 30 + (i + 0.5) * 173 / intervals.length;
+          const color = item.covers ? '#0f766e' : '#be123c';
+          svg.append(svgEl('line', { x1: x(item.low), y1: y, x2: x(item.high), y2: y, stroke: color, 'stroke-width': 3 }));
+          svg.append(svgEl('circle', { cx: x(item.estimate), cy: y, r: 3.3, fill: color }));
+        });
+        document.getElementById('newHireCi').replaceChildren(svg);
+        renderNewHireRoi(n);
+      }
+
+      function renderNewHireRoi(n) {
+        const width = 520, height = 235, left = 48, top = 21, right = 20, bottom = 44;
+        const svg = svgEl('svg', {
+          class: 'chart lesson-axis', viewBox: `0 0 ${width} ${height}`, role: 'img',
+          'aria-label': '一萬名新人與十萬名全員的誤差，隨樣本數增加逐漸下降'
+        });
+        const maxCount = Math.max(1500, n * 2);
+        const x = count => left + (count - 100) / (maxCount - 100) * (width - left - right);
+        const y = error => height - bottom - error / 0.1 * (height - top - bottom);
+        [0.02, 0.04, 0.06, 0.08, 0.10].forEach(error => {
+          svg.append(svgEl('line', { x1: left, y1: y(error), x2: width - right, y2: y(error), stroke: '#e2e8f0' }));
+          svg.append(svgEl('text', { x: left - 6, y: y(error) + 4, 'text-anchor': 'end', 'font-size': 13, fill: '#475569', textContent: (error * 100).toFixed(0) }));
+        });
+        const ticks = maxCount === 1500 ? [100, 370, 740, 1100, 1500] : [100, 740, 1480, 2200, maxCount];
+        ticks.forEach(count => {
+          svg.append(svgEl('text', { x: x(count), y: height - bottom + 20, 'text-anchor': 'middle', 'font-size': 13, fill: '#475569', textContent: fmtInt(count) }));
+        });
+        [
+          { population: 100000, color: '#64748b', dash: '5 4' },
+          { population: NEW_HIRE_POPULATION, color: '#0f766e' }
+        ].forEach(({ population, color, dash }) => {
+          const points = Array.from({ length: 71 }, (_, i) => {
+            const count = 100 + i * (maxCount - 100) / 70;
+            return `${x(count).toFixed(1)},${y(Stats.moeFPC(count, population, 0.95, 0.5)).toFixed(1)}`;
+          });
+          svg.append(svgEl('polyline', { points: points.join(' '), fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-dasharray': dash }));
+        });
+        const before = Stats.moeFPC(n, NEW_HIRE_POPULATION, 0.95, 0.5);
+        const after = Stats.moeFPC(n * 2, NEW_HIRE_POPULATION, 0.95, 0.5);
+        svg.append(svgEl('circle', { cx: x(n), cy: y(before), r: 5, fill: '#0f766e', stroke: 'white', 'stroke-width': 2 }));
+        svg.append(svgEl('circle', { cx: x(n * 2), cy: y(after), r: 5, fill: 'white', stroke: '#0f766e', 'stroke-width': 2 }));
+        svg.append(svgEl('text', { x: left, y: 15, 'font-size': 13, fill: '#475569', textContent: '95% 誤差（百分點）' }));
+        svg.append(svgEl('text', { x: width - right, y: height - 5, 'text-anchor': 'end', 'font-size': 13, fill: '#475569', textContent: '有效回覆份數' }));
+        document.getElementById('newHireRoi').replaceChildren(svg);
+        document.getElementById('newHireRoiNote').textContent =
+          `綠實線是 1 萬名新人，灰虛線是 10 萬名全員。綠點的 ${fmtInt(n)} 份約 ±${fmtPoints(before)}，加倍到空心點的 ${fmtInt(n * 2)} 份約 ±${fmtPoints(after)}。`;
+      }
+
+      function runNewHireDraws(count) {
+        const n = Number(document.getElementById('newHireN').value);
+        newHireDraws = Array.from({ length: count }, () =>
+          Stats.sampleHypergeometric(NEW_HIRE_POPULATION, NEW_HIRE_POPULATION * NEW_HIRE_TRUTH, n));
+        renderNewHireStudy();
+      }
+
+      document.getElementById('newHireN').addEventListener('change', () => {
+        newHireDraws = [];
+        renderNewHireStudy();
+      });
+      document.getElementById('btnNewHireDraw').addEventListener('click', () => runNewHireDraws(1));
+      document.getElementById('btnNewHireRepeat').addEventListener('click', () => runNewHireDraws(20));
+
       const binState = {
         sims: [], // array of { k, pHat, low, high, hit }
       };
@@ -2119,15 +2478,19 @@
       const STRATA_COLORS = ['#2563eb', '#0d9488', '#d97706', '#7c3aed', '#e11d48', '#059669', '#0284c7', '#c026d3'];
 
       const SURVEY_GRADES = [
-        { name: '管理職', N: 8000, functionShares: [12, 12, 8, 37, 8, 8, 15] },
-        { name: '間接生產人員', N: 52000, functionShares: [17, 18, 12, 18, 15, 8, 12] },
-        { name: '直接生產人員', N: 40000, functionShares: [0, 5, 0, 84, 6, 5, 0] }
+        { name: '管理職', share: 0.08, functionShares: [12, 12, 8, 37, 8, 8, 15] },
+        { name: '間接生產人員', share: 0.52, functionShares: [17, 18, 12, 18, 15, 8, 12] },
+        { name: '直接生產人員', share: 0.40, functionShares: [0, 5, 0, 84, 6, 5, 0] }
       ];
-      const SURVEY_REGIONS = [['北區', 0.9], ['南區', 0.1]];
+      const SURVEY_REGIONS = [['台灣', 60000], ['A 國', 10000], ['B 國', 5000], ['C 國', 5000], ['D 國', 3000]];
       const SURVEY_FUNCTIONS = ['研發', '製程', '製程整合', '產線', '設備工程', '品質管理', '後勤支援'];
-      const SURVEY_TOTAL = SURVEY_GRADES.reduce((sum, grade) => sum + grade.N, 0);
+      const SURVEY_TOTAL = SURVEY_REGIONS.reduce((sum, [, headcount]) => sum + headcount, 0);
       const NEW_HIRE_SHARE = 0.1;
-      const MAX_STRATA = 60;
+      const STRAT_ERROR_GOALS = [0.02, 0.025, 0.03, 0.035, 0.04, 0.045, 0.05];
+      const STRAT_RESPONSE_RATES = [30, 40, 50, 60, 70, 80, 90, 100];
+      const DEFAULT_STRAT_GOAL = 0.05;
+      const DEFAULT_STRAT_SAMPLE = Stats.sampleSizeFPC(SURVEY_TOTAL, DEFAULT_STRAT_GOAL, 0.95, 0.5);
+      const MAX_STRATA = 120;
       const MAX_PLANNED_RESPONSES = 12000;
 
       const SURVEY_SCENARIOS = {
@@ -2146,9 +2509,9 @@
         const fraction = newHiresOnly ? NEW_HIRE_SHARE : 1;
         const groups = new Map();
 
-        for (const [region, regionShare] of SURVEY_REGIONS) {
+        for (const [region, headcount] of SURVEY_REGIONS) {
           const gradeAllocations = SURVEY_GRADES.map(grade => {
-            const target = Math.round(grade.N * regionShare * fraction);
+            const target = Math.round(headcount * grade.share * fraction);
             const caps = grade.functionShares.map(share => share > 0 ? target : 0);
             return allocateWithBounds(grade.functionShares, caps, caps.map(() => 0), target);
           });
@@ -2274,8 +2637,8 @@
         return alloc;
       }
 
-      function computeAllocation(method, totalN, minFloor) {
-        const caps = strataData.map(s => Math.max(1, Math.round(s.N)));
+      function computeAllocation(method, totalN, minFloor, groups = strataData) {
+        const caps = groups.map(s => Math.max(1, Math.round(s.N)));
         const Ns = caps;
         const Ntot = Ns.reduce((a, b) => a + b, 0);
         const effTarget = Math.min(Math.round(totalN), Ntot);
@@ -2303,7 +2666,7 @@
         }
         if (method === 'neyman') {
           const floors = Ns.map(Nh => Math.min(Nh, 2));
-          const weights = strataData.map(s => {
+          const weights = groups.map(s => {
             const p = clamp(s.p, 1, 99) / 100;
             return s.N * Math.sqrt(Math.max(0.01, p * (1 - p)));
           });
@@ -2312,6 +2675,14 @@
         // hybrid: 保底（小據點自動普查）+ 剩餘按比例
         const floors = Ns.map(Nh => Math.min(Nh, minFloor));
         return allocateWithBounds(Ns, caps, floors, effTarget);
+      }
+
+      function getSmallCensusLimit() {
+        return Math.round(clamp(document.getElementById('stratSmallCensus').value, 0, 1000));
+      }
+
+      function stratInviteCount(population, target, responseRate, smallLimit) {
+        return population <= smallLimit ? population : Math.min(population, Math.ceil(target * 100 / responseRate));
       }
 
       function getStratSettings() {
@@ -2323,25 +2694,25 @@
         };
       }
 
-      function evaluateStrategy(method, totalN, minFloor, anonThresh) {
-        const Ntot = strataData.reduce((a, s) => a + s.N, 0);
-        const trueP = strataData.reduce((a, s) => a + s.N * s.p / 100, 0) / Ntot;
-        const alloc = computeAllocation(method, totalN, minFloor);
+      function evaluateStrategy(method, totalN, minFloor, anonThresh, groups = strataData, smallLimit = getSmallCensusLimit()) {
+        const Ntot = groups.reduce((a, s) => a + s.N, 0);
+        const trueP = groups.reduce((a, s) => a + s.N * s.p / 100, 0) / Ntot;
+        const alloc = computeAllocation(method, totalN, minFloor, groups);
         const isCensus = method === 'census';
         const nSum = isCensus ? Ntot : Math.min(totalN, Ntot);
         const isSrs = method === 'srs';
-        const avgResp = strataData.reduce((a, s) => a + s.N / Ntot * s.r / 100, 0);
-        const srsInvites = Math.min(Ntot, Math.ceil(nSum / avgResp));
+        const srsExpectedIfAllInvited = groups.reduce((sum, s) => sum + s.N * s.r, 0) / 100;
+        const srsInvites = Math.min(Ntot, Math.ceil(nSum * Ntot / srsExpectedIfAllInvited));
         const z = Stats.zFromConf(0.95);
         let varSum = 0;
         let sumNW2 = 0;
 
-        const plans = strataData.map((s, i) => {
+        const plans = groups.map((s, i) => {
           const nh = alloc[i];
           const share = s.N / Ntot;
           const resp = s.r / 100;
           const moe = nh > 0 && !isSrs && !isCensus ? Stats.moeFPC(nh, s.N, 0.95, s.p / 100) : null;
-          const invites = isCensus ? s.N : isSrs ? srsInvites * share : Math.min(s.N, Math.ceil(nh / resp));
+          const invites = isCensus ? s.N : isSrs ? srsInvites * share : stratInviteCount(s.N, nh, s.r, smallLimit);
           const expected = invites * resp;
           const weight = isSrs || nh === 0 ? 1 : share / (nh / nSum);
           if (moe !== null) {
@@ -2351,7 +2722,7 @@
           return {
             nh, share, moe, invites, expected, weight,
             short: !isCensus && !isSrs && expected + 1e-9 < nh,
-            belowThreshold: expected + 1e-9 < anonThresh || (!isCensus && !isSrs && nh < anonThresh)
+            belowThreshold: expected + 1e-9 < anonThresh
           };
         });
         const totalInvited = isSrs ? srsInvites : plans.reduce((a, plan) => a + plan.invites, 0);
@@ -2459,19 +2830,69 @@
             }
           })),
           el('td', { 'data-stat': 'reply-share' }),
+          el('td', { 'data-stat': 'expansion-weight' }),
           el('td', { 'data-stat': 'reply-weight' })
         ])));
         renderStratWeights();
       }
 
-      function getStratReplyStatistics() {
-        const N = strataData.reduce((sum, s) => sum + s.N, 0);
-        const n = strataData.reduce((sum, s) => sum + (s.replies || 0), 0);
-        const isComplete = strataData.every(s => s.replies != null);
-        const missingGroups = strataData.filter(s => s.replies === 0);
+      function renderLessonBars(container, bars) {
+        container.replaceChildren(...bars.map(bar => el('div', { className: 'lesson-bar' }, [
+          el('span', { textContent: bar.label }),
+          el('strong', { textContent: bar.value }),
+          el('div', { className: 'lesson-track', 'aria-hidden': 'true' }, bar.segments.map(segment =>
+            el('span', { className: segment.className, style: { width: fmtPct(segment.fraction, 2) } })
+          ))
+        ])));
+      }
+
+      function renderWeightLesson() {
+        const smallReplies = Number(document.getElementById('weightLessonSmall').value);
+        const groups = [{ N: 10000, replies: 100, p: 0.70 }, { N: 500, replies: smallReplies, p: 0.40 }];
+        const { n, deff } = getStratReplyStatistics(groups);
+        const raw = groups.reduce((sum, group) => sum + group.replies * group.p, 0) / n;
+        const weighted = groups.reduce((sum, group) => sum + group.N * group.p, 0) / 10500;
+        renderLessonBars(document.getElementById('weightLessonBars'), [
+          { label: '把回覆直接平均', value: fmtPct(raw), segments: [{ className: 'outside', fraction: raw }] },
+          { label: '按員工人數加權', value: fmtPct(weighted), segments: [{ className: 'within', fraction: weighted }] }
+        ]);
+        document.getElementById('weightLessonSmallVal').textContent = fmtInt(smallReplies) + ' 份';
+        document.getElementById('weightLessonExpansion').textContent =
+          `大群體每份代表 100 人，小群體每份約代表 ${fmtNum(500 / smallReplies, 1)} 人。`;
+        document.getElementById('weightLessonPrecision').textContent =
+          `實收 ${n} 份，Kish DEFF ${fmtNum(deff)}，等效樣本約 ${fmtNum(n / deff, 1)} 份。`;
+      }
+
+      document.getElementById('weightLessonSmall').addEventListener('input', renderWeightLesson);
+
+      function renderCoverageProof(plan) {
+        const hint = document.getElementById('stratCoverageProof');
+        if (plan.method === 'census') {
+          hint.textContent = '全員獲邀時，每個小群體都有邀請機會。是否有足夠的聲音，仍要看實際回收。';
+          return;
+        }
+        const smallestIndex = strataData.reduce((best, group, i) => group.N < strataData[best].N ? i : best, 0);
+        const smallest = strataData[smallestIndex];
+        let logMiss = -Infinity;
+        if (plan.nSum <= plan.Ntot - smallest.N) {
+          logMiss = 0;
+          for (let i = 0; i < plan.nSum; i++) logMiss += Math.log1p(-smallest.N / (plan.Ntot - i));
+        }
+        const groupPlan = plan.plans[smallestIndex];
+        const spread = plan.method === 'srs' ? '' :
+          `目前分層方案會邀請該組 ${fmtInt(groupPlan.invites)} 人，預估收 ${fmtNum(groupPlan.expected, 1)} 份。`;
+        hint.textContent =
+          `若用簡單隨機抽樣抽 ${fmtInt(plan.nSum)} 人，最小組「${smallest.name}」（${fmtInt(smallest.N)} 人）一人都沒抽到的機率約 ${fmtPct(Math.exp(logMiss))}。${spread}`;
+      }
+
+      function getStratReplyStatistics(groups = strataData) {
+        const N = groups.reduce((sum, s) => sum + s.N, 0);
+        const n = groups.reduce((sum, s) => sum + (s.replies || 0), 0);
+        const isComplete = groups.every(s => s.replies != null);
+        const missingGroups = groups.filter(s => s.replies === 0);
         const canWeight = isComplete && missingGroups.length === 0;
-        const weights = strataData.map(s => canWeight ? (s.N / N) / (s.replies / n) : null);
-        const deff = canWeight ? Math.max(1, strataData.reduce((sum, s, i) => sum + s.replies * weights[i] ** 2, 0) / n) : null;
+        const weights = groups.map(s => canWeight ? (s.N / N) / (s.replies / n) : null);
+        const deff = canWeight ? Math.max(1, groups.reduce((sum, s, i) => sum + s.replies * weights[i] ** 2, 0) / n) : null;
         return { n, isComplete, missingGroups, canWeight, weights, deff };
       }
 
@@ -2480,6 +2901,7 @@
         const rows = document.getElementById('stratWeightBody').rows;
         strataData.forEach((s, i) => {
           rows[i].querySelector('[data-stat="reply-share"]').textContent = isComplete && n > 0 ? fmtPct(s.replies / n, 1) : '—';
+          rows[i].querySelector('[data-stat="expansion-weight"]').textContent = s.replies > 0 ? fmtNum(s.N / s.replies, 1) + ' 人' : '—';
           rows[i].querySelector('[data-stat="reply-weight"]').textContent = canWeight ? fmtNum(weights[i]) + ' 倍' : '—';
         });
 
@@ -2579,7 +3001,7 @@
               ])))
             ]))
         ));
-        document.getElementById('stratMatrixLegend').textContent = `顏色越深，${label}越高，兩區使用相同色階。` +
+        document.getElementById('stratMatrixLegend').textContent = `顏色越深，${label}越高，各地區使用相同色階。` +
           (isAverage ? ' 整份名單一起抽時，表內顯示的是平均預期人數。' : '') +
           (metric === 'weight' ? ' 回收資料填齊且每組都有回覆後才能計算。' : '');
       }
@@ -2598,6 +3020,119 @@
           return sum + (group.share * moe) ** 2;
         }, 0);
         return Math.sqrt(squared);
+      }
+
+      function calculateStratRateGrid(method, minFloor, minSample, maxSample, groups = strataData, smallLimit = getSmallCensusLimit()) {
+        const population = groups.reduce((total, s) => total + s.N, 0);
+        const zSquared = Stats.zFromConf(0.95) ** 2;
+        const isSrs = method === 'srs';
+        const averageP = groups.reduce((total, s) => total + s.N * s.p / 100, 0) / population;
+        const strata = groups.map(s => {
+          const p = s.p / 100;
+          const coefficient = s.N > 1 ? zSquared * (s.N / population) ** 2 * p * (1 - p) / (s.N - 1) : 0;
+          return { N: s.N, coefficient };
+        });
+        const cases = STRAT_RESPONSE_RATES.map(rate => {
+          const caps = strata.map(group => Math.floor(group.N * rate / 100));
+          const firstGoal = !isSrs && caps.some(cap => cap === 0) ? -1 : STRAT_ERROR_GOALS.length - 1;
+          return { rate, caps, next: firstGoal, results: STRAT_ERROR_GOALS.map(() => null) };
+        });
+
+        for (let n = minSample; n <= maxSample && cases.some(item => item.next >= 0); n++) {
+          const alloc = isSrs ? null : computeAllocation(method, n, minFloor, groups);
+          for (const item of cases) {
+            if (item.next < 0) continue;
+            let squaredError;
+            if (isSrs) {
+              const usable = Math.min(n, Math.floor(population * item.rate / 100));
+              squaredError = Stats.moeFPC(usable, population, 0.95, averageP) ** 2;
+            } else {
+              squaredError = strata.reduce((sum, group, i) => {
+                const usable = Math.min(alloc[i], item.caps[i]);
+                return sum + group.coefficient * (group.N / usable - 1);
+              }, 0);
+            }
+
+            if (squaredError > STRAT_ERROR_GOALS[item.next] ** 2) continue;
+            const invites = isSrs ? Math.min(population, Math.ceil(n * 100 / item.rate)) : strata.reduce((sum, group, i) =>
+              sum + stratInviteCount(group.N, alloc[i], item.rate, smallLimit), 0);
+            const replies = isSrs ? Math.floor(invites * item.rate / 100) : strata.reduce((sum, group, i) =>
+              sum + Math.min(alloc[i], item.caps[i]), 0);
+            while (item.next >= 0 && squaredError <= STRAT_ERROR_GOALS[item.next] ** 2) {
+              item.results[item.next] = { target: n, invites, replies };
+              item.next--;
+            }
+          }
+        }
+        return cases;
+      }
+
+      let stratRateTableKey;
+
+      function renderStratRateTable() {
+        const { method, minFloor } = getStratSettings();
+        const slider = document.getElementById('stratTotalN');
+        const isCensus = method === 'census';
+        const key = JSON.stringify([method, minFloor, getSmallCensusLimit(), slider.min, slider.max, strataData.map(s => [s.N, s.p])]);
+        if (key !== stratRateTableKey) {
+          stratRateTableKey = key;
+          const note = document.getElementById('stratRateNote');
+          note.textContent = isCensus
+            ? '每一欄都邀請所有人。預估回覆等於全體人數乘以回收率。點選一欄可套用同一回收率到各組。'
+            : `每格顯示總邀請人數和目標回收份數。試算假設各組回收率相同，邀請人數按各組向上取整。點一格即可套用誤差、份數和回收率。「未達」表示考量各組人數上限後，在 ${fmtInt(Number(slider.max))} 份的試算範圍內仍無法達到目標。`;
+          document.getElementById('stratRateHead').replaceChildren(el('tr', null, [
+            el('th', { scope: 'col', textContent: isCensus ? '預估回收率' : '整體誤差／回收率' }),
+            ...STRAT_RESPONSE_RATES.map(rate => el('th', { scope: 'col', textContent: rate + '%' }))
+          ]));
+          const body = document.getElementById('stratRateBody');
+
+          if (isCensus) {
+            const population = strataData.reduce((sum, s) => sum + s.N, 0);
+            body.replaceChildren(el('tr', null, [
+              el('th', { scope: 'row', textContent: '全數邀請' }),
+              ...STRAT_RESPONSE_RATES.map(rate => makeStratRateCell(rate, null, {
+                invites: population, replies: population * rate / 100
+              }))
+            ]));
+          } else {
+            const cases = calculateStratRateGrid(method, minFloor, Number(slider.min), Number(slider.max));
+            body.replaceChildren(...STRAT_ERROR_GOALS.map((goal, i) => el('tr', null, [
+              el('th', { scope: 'row', textContent: '±' + (goal * 100).toFixed(1) + ' 個百分點' }),
+              ...cases.map(item => makeStratRateCell(item.rate, goal, item.results[i]))
+            ])));
+          }
+        }
+        updateStratRateSelection();
+      }
+
+      function makeStratRateCell(rate, goal, plan) {
+        if (!plan) return el('td', { className: 'muted', textContent: '未達' });
+        const isCensus = goal === null;
+        const label = isCensus ? '預估 ' + fmtInt(plan.replies) + ' 份' : '邀請 ' + fmtInt(plan.invites) + ' 人';
+        const detail = isCensus ? '邀請 ' + fmtInt(plan.invites) + ' 人' : '目標 ' + fmtInt(plan.target) + ' 份';
+        const short = !isCensus && plan.replies < plan.target ? '估計可用 ' + fmtInt(plan.replies) + ' 份' : '';
+        const accessible = isCensus ? `套用回收率 ${rate}%，${label}`
+          : `套用誤差 ±${fmtPoints(goal)}、回收率 ${rate}%，${label}，${detail}` + (short ? '，' + short : '');
+        return el('td', null, el('button', {
+          className: 'btn sm rate-cell', type: 'button', 'data-rate': rate,
+          'data-goal': goal, 'data-target': plan.target, 'aria-label': accessible, 'aria-pressed': 'false'
+        }, [
+          el('span', { textContent: label }),
+          el('span', { className: 'small', textContent: detail }),
+          short ? el('span', { className: 'small', textContent: short }) : null
+        ]));
+      }
+
+      function updateStratRateSelection() {
+        const { method, totalN } = getStratSettings();
+        const goal = Number(document.getElementById('stratErrorGoal').value);
+        const firstRate = strataData[0].r;
+        const uniformRate = strataData.every(s => s.r === firstRate) ? firstRate : null;
+        document.querySelectorAll('#stratRateBody button').forEach(button => {
+          const selected = Number(button.dataset.rate) === uniformRate &&
+            (method === 'census' || (Number(button.dataset.goal) === goal && Number(button.dataset.target) === totalN));
+          button.setAttribute('aria-pressed', String(selected));
+        });
       }
 
       function renderStratDecision(plan) {
@@ -2931,7 +3466,7 @@
         const Ntot = strataData.reduce((a, s) => a + s.N, 0);
         const totalNSlider = document.getElementById('stratTotalN');
         const priorTotalN = Number(totalNSlider.value);
-        totalNSlider.min = String(Math.min(60, Ntot));
+        totalNSlider.min = String(Math.min(Math.max(60, strataData.length), Ntot));
         totalNSlider.max = String(Math.min(Ntot, MAX_PLANNED_RESPONSES));
         totalNSlider.value = clamp(priorTotalN, Number(totalNSlider.min), Number(totalNSlider.max));
         const totalNInput = document.getElementById('stratTotalNInput');
@@ -2941,6 +3476,7 @@
         const { totalN, method, minFloor, anonThresh } = getStratSettings();
         const isSrs = method === 'srs';
         const isCensus = method === 'census';
+        document.getElementById('stratSmallCensus').disabled = isCensus || isSrs;
         ['stratBudgetControl', 'stratMethodControl', 'stratFloorControl', 'stratCompareCard', 'stratSimCard', 'btnRunStratSim', 'btnRedrawDots', 'stratAnimationControls', 'stratAnimationStatus'].forEach(id => {
           document.getElementById(id).hidden = isCensus;
         });
@@ -2990,6 +3526,13 @@
             if (belowFloor) planInsight.textContent += ` 有 ${belowFloor} 組的目標配額低於設定的 ${minFloor} 份，請檢查各組人數與總預算。`;
           }
         }
+
+        const smallLimit = getSmallCensusLimit();
+        if (!isSrs && !isCensus && smallLimit > 0) {
+          const count = strataData.filter(group => group.N <= smallLimit).length;
+          if (count) planInsight.textContent += ` 依設定，${count} 個人數不超過 ${smallLimit} 人的組別會全數收到邀請。`;
+        }
+        renderCoverageProof(cur);
 
         // 五種策略對比表
         const compBody = document.getElementById('stratCompareBody');
@@ -3054,6 +3597,8 @@
         renderStratSimChart();
         renderStratMatrix(cur);
         renderStratDecision(cur);
+        renderStratRateTable();
+        document.getElementById('stratRateStatus').textContent = '';
         document.getElementById('stratAnimationStatus').textContent =
           '試著比較整份名單一起抽和分層抽，觀察各組抽到的人數。';
       }
@@ -3076,7 +3621,7 @@
         document.getElementById('stratScenarioSummary').textContent =
           `${audience} ${fmtInt(size)} 人，共 ${strataData.length} 個有員工的分組。${SURVEY_SCENARIOS[key].note}`;
         document.getElementById('surveyExampleAssumptions').textContent =
-          '地區先以北區 90%、南區 10% 試算，七種職能的交叉人數也使用示範值。新進員工以各職等 10% 估算，實際規劃時請填入各交叉組的人數。切換對象或方案會重新載入範例，清空目前的回覆份數。';
+          '五個地區共 83,000 人。職等沿用 8%、52%、40% 的比例，七種職能採示範分布，新進員工以各組 10% 估算。實際規劃時請換成各組名單的人數。切換對象或方案會重新載入範例，清空目前的回覆份數。';
         surveyScenarioButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.surveyScenario === key)));
         lastStratSimResult = null;
         renderStratified(true);
@@ -3089,7 +3634,12 @@
         input.addEventListener('change', () => loadSurveyScenario(currentSurveyScenario || 'region'));
       });
       document.getElementById('surveyPopulationBasis').textContent =
-        `全體 ${fmtInt(SURVEY_TOTAL)} 人。職等為 ${SURVEY_GRADES.map(grade => grade.name + ' ' + fmtInt(grade.N) + ' 人').join('、')}。新進員工占 ${fmtPct(NEW_HIRE_SHARE, 0)}，共 ${fmtInt(SURVEY_TOTAL * NEW_HIRE_SHARE)} 人。`;
+        `全體 ${fmtInt(SURVEY_TOTAL)} 人。職等為 ${SURVEY_GRADES.map(grade => grade.name + ' ' + fmtInt(grade.share * SURVEY_TOTAL) + ' 人').join('、')}。新進員工占 ${fmtPct(NEW_HIRE_SHARE, 0)}，共 ${fmtInt(SURVEY_TOTAL * NEW_HIRE_SHARE)} 人。`;
+      const stratErrorSelect = document.getElementById('stratErrorGoal');
+      stratErrorSelect.replaceChildren(...STRAT_ERROR_GOALS.map(goal => el('option', {
+        value: goal, textContent: '±' + fmtPoints(goal)
+      })));
+      stratErrorSelect.value = DEFAULT_STRAT_GOAL;
       document.getElementById('btnPresetRegion').addEventListener('click', () => loadSurveyScenario('region'));
       for (const [buttonId, preset] of Object.entries({ btnPresetMNC: 'mnc', btnPresetHQ: 'hq', btnPresetDivergent: 'divergent' })) {
         document.getElementById(buttonId).addEventListener('click', () => {
@@ -3107,9 +3657,10 @@
       document.getElementById('btnDemoWeights').addEventListener('click', () => {
         const { totalN, method, minFloor, anonThresh } = getStratSettings();
         const { plans } = evaluateStrategy(method, totalN, minFloor, anonThresh);
-        const isRegionExample = strataData.length === 2 && strataData[0].N === 9 * strataData[1].N && strataData[0].N >= 95;
+        const isRegionExample = strataData.length === SURVEY_REGIONS.length && strataData.every((s, i) =>
+          s.name === SURVEY_REGIONS[i][0] && s.N >= 100);
         strataData.forEach((s, i) => {
-          s.replies = isRegionExample ? [95, 5][i] : Math.floor(plans[i].expected);
+          s.replies = isRegionExample ? [80, 10, 4, 4, 2][i] : Math.floor(plans[i].expected);
         });
         renderStratWeightInputs();
         refreshStratMatrix();
@@ -3129,6 +3680,11 @@
       ['stratTotalN', 'stratMethod', 'stratMinN', 'stratAnon'].forEach(id => {
         document.getElementById(id).addEventListener('input', () => { lastStratSimResult = null; renderStratified(); });
       });
+      document.getElementById('stratSmallCensus').addEventListener('change', event => {
+        event.target.value = getSmallCensusLimit();
+        lastStratSimResult = null;
+        renderStratified();
+      });
       document.getElementById('stratTotalNInput').addEventListener('change', (e) => {
         const slider = document.getElementById('stratTotalN');
         slider.value = e.target.value || slider.value;
@@ -3142,6 +3698,23 @@
       document.getElementById('stratErrorGoal').addEventListener('change', () => {
         const { totalN, method, minFloor, anonThresh } = getStratSettings();
         renderStratDecision(evaluateStrategy(method, totalN, minFloor, anonThresh));
+        updateStratRateSelection();
+        document.getElementById('stratRateStatus').textContent = '';
+      });
+      document.getElementById('stratRateBody').addEventListener('click', event => {
+        const button = event.target.closest('[data-rate]');
+        if (!button) return;
+        const { rate, goal, target } = button.dataset;
+        strataData.forEach(s => { s.r = Number(rate); });
+        if (goal) {
+          stratErrorSelect.value = goal;
+          document.getElementById('stratTotalN').value = target;
+        }
+        lastStratSimResult = null;
+        renderStratified(true);
+        document.getElementById('stratRateStatus').textContent = goal
+          ? `已套用 ±${fmtPoints(Number(goal))}、回收率 ${rate}%，目標回收 ${fmtInt(Number(target))} 份。各組的邀請人數已更新。`
+          : `已用 ${rate}% 回收率更新各組的預估回覆份數。`;
       });
       document.getElementById('btnRunStratSim').addEventListener('click', runStratifiedMonteCarlo);
       document.getElementById('btnRedrawDots').addEventListener('click', () => renderStratified());
@@ -3176,6 +3749,186 @@
       // =========================================================================
       // 6. 模組 3：一群人要抽多少才有效益？
       // =========================================================================
+      const chapterDesigns = [
+        { key: 'srs', label: '整份名單隨機抽', scenario: 'region', floor: 0, smallLimit: 0 },
+        { key: 'proportional', label: '只按地區分層', scenario: 'region', floor: 0, smallLimit: 0 },
+        { key: 'hybrid', label: '地區 × 職能 × 職等', scenario: 'region-function-grade', floor: 30, smallLimit: 30 }
+      ];
+      const CHAPTER_SIM_RUNS = 300;
+      let chapterComparison;
+      let chapterSimResults;
+
+      function getChapterComparison() {
+        if (!chapterComparison) {
+          chapterComparison = chapterDesigns.map(design => {
+            const groups = groupSurveyExample(design.scenario, false);
+            return calculateStratRateGrid(design.key, design.floor, Math.max(60, groups.length),
+              MAX_PLANNED_RESPONSES, groups, design.smallLimit);
+          });
+        }
+        return chapterComparison;
+      }
+
+      function renderChapterPlanning() {
+        const goalIndex = STRAT_ERROR_GOALS.indexOf(Number(chapterGoalSelect.value));
+        const rate = Number(chapterRateSelect.value);
+        const results = getChapterComparison();
+        document.getElementById('chapterPlanKpis').replaceChildren(...chapterDesigns.map((design, i) => {
+          const plan = results[i].find(item => item.rate === rate).results[goalIndex];
+          return makeKpi(design.label, plan ? fmtInt(plan.invites) + ' 人' : '未達目標',
+            plan ? `規劃邀請，目標 ${fmtInt(plan.target)} 份有效回覆` : '在目前的試算範圍內仍無法達標', i === 2 ? 'teal' : 'primary');
+        }));
+        document.getElementById('chapterPlanBody').replaceChildren(...chapterDesigns.map((design, i) =>
+          el('tr', null, [
+            el('th', { scope: 'row', textContent: design.label }),
+            ...results[i].map(item => {
+              const plan = item.results[goalIndex];
+              return el('td', null, el('button', {
+                type: 'button', className: 'btn sm rate-cell', 'data-rate': item.rate, 'data-design': i,
+                'aria-pressed': String(item.rate === rate),
+                'aria-label': `${design.label}，回收率 ${item.rate}%，${plan ? '邀請 ' + fmtInt(plan.invites) + ' 人' : '未達目標'}`
+              }, [
+                el('span', { textContent: plan ? fmtInt(plan.invites) + ' 人' : '未達目標' }),
+                el('span', { className: 'small', textContent: plan ? '目標 ' + fmtInt(plan.target) + ' 份' : '—' })
+              ]));
+            })
+          ])
+        ));
+        renderChapterSimulationResult();
+      }
+
+      function makeChapterSimulationPopulation(rate) {
+        const fine = groupSurveyExample('region-function-grade', false).map(group => {
+          const { region, function: fn, grade } = group.coordinates;
+          const regionBase = [74, 64, 57, 67, 51][SURVEY_REGIONS.findIndex(([name]) => name === region)];
+          const functionShift = [8, -3, 3, -6, 0, 4, 7][SURVEY_FUNCTIONS.indexOf(fn)];
+          const gradeShift = [4, 0, -4][SURVEY_GRADES.findIndex(item => item.name === grade)];
+          const K = Math.round(group.N * (regionBase + functionShift + gradeShift) / 100);
+          return { ...group, K, p: K * 100 / group.N, r: rate };
+        });
+        const byRegion = SURVEY_REGIONS.map(([name]) => {
+          const members = fine.filter(group => group.coordinates.region === name);
+          const N = members.reduce((sum, group) => sum + group.N, 0);
+          const K = members.reduce((sum, group) => sum + group.K, 0);
+          return { name, N, K, p: K * 100 / N, r: rate };
+        });
+        const K = byRegion.reduce((sum, group) => sum + group.K, 0);
+        const all = [{ name: '全體', N: SURVEY_TOTAL, K, p: K * 100 / SURVEY_TOTAL, r: rate }];
+        return { groupsByDesign: [all, byRegion, fine], trueP: K / SURVEY_TOTAL };
+      }
+
+      function simulateChapterDesign(design, groups, goal, target, truth) {
+        const plan = evaluateStrategy(design.key, target, design.floor, 30, groups, design.smallLimit);
+        const result = { label: design.label, invites: plan.totalInvited, within: 0, outside: 0, missing: 0, totalReplies: 0, rawSum: 0, weightedSum: 0 };
+        for (let run = 0; run < CHAPTER_SIM_RUNS; run++) {
+          let weighted = 0, responses = 0, satisfied = 0, empty = 0;
+          groups.forEach((group, i) => {
+            const count = Stats.sampleBinomial(plan.plans[i].invites, group.r / 100);
+            if (count === 0) {
+              empty++;
+              return;
+            }
+            const observed = Stats.sampleHypergeometric(group.N, group.K, count);
+            responses += count;
+            satisfied += observed;
+            weighted += (group.N / SURVEY_TOTAL) * (observed / count);
+          });
+          result.totalReplies += responses;
+          if (empty > 0) result.missing++;
+          else {
+            result.rawSum += satisfied / responses;
+            result.weightedSum += weighted;
+            if (Math.abs(weighted - truth) <= goal + 1e-12) result.within++;
+            else result.outside++;
+          }
+        }
+        return result;
+      }
+
+      function runChapterSimulation() {
+        const goal = Number(chapterGoalSelect.value);
+        const rate = Number(chapterRateSelect.value);
+        const target = Number(document.getElementById('chapterSimSize').value);
+        const { groupsByDesign, trueP } = makeChapterSimulationPopulation(rate);
+        chapterSimResults = {
+          goal, trueP,
+          results: chapterDesigns.map((design, i) => simulateChapterDesign(design, groupsByDesign[i], goal, target, trueP))
+        };
+        renderChapterSimulationResult();
+      }
+
+      function renderChapterSimulationResult() {
+        const summary = document.getElementById('chapterSimTruth');
+        const bars = document.getElementById('chapterSimBars');
+        const table = document.getElementById('chapterSimTable');
+        if (!chapterSimResults) {
+          summary.textContent = '設定好回收率和份數後，按「各模擬 300 次」比較。';
+          table.hidden = true;
+          bars.replaceChildren();
+          return;
+        }
+        const { goal, trueP, results } = chapterSimResults;
+        summary.textContent = `模擬全體真值為 ${fmtPct(trueP)}。每種抽法做 ${CHAPTER_SIM_RUNS} 次，檢查與真值相差是否超過 ${fmtPoints(goal)}。`;
+        renderLessonBars(bars, results.map(result => ({
+          label: result.label,
+          value: `範圍內 ${fmtPct(result.within / CHAPTER_SIM_RUNS)}`,
+          segments: ['within', 'outside', 'missing'].map(key => ({
+            className: key === 'missing' ? 'unavailable' : key,
+            fraction: result[key] / CHAPTER_SIM_RUNS
+          }))
+        })));
+        table.hidden = false;
+        document.getElementById('chapterSimBody').replaceChildren(...results.map(result => {
+          const usable = CHAPTER_SIM_RUNS - result.missing;
+          return el('tr', null, [
+            el('th', { scope: 'row', textContent: result.label }),
+            ...[
+              fmtInt(result.invites) + ' 人', fmtNum(result.totalReplies / CHAPTER_SIM_RUNS, 1) + ' 份',
+              `${result.outside} 次（${fmtPct(result.outside / CHAPTER_SIM_RUNS)}）`,
+              `${result.missing} 次（${fmtPct(result.missing / CHAPTER_SIM_RUNS)}）`,
+              usable ? fmtPct(result.rawSum / usable) : '—',
+              usable ? fmtPct(result.weightedSum / usable) : '—'
+            ].map(value => el('td', { textContent: value }))
+          ]);
+        }));
+      }
+
+      const chapterGoalSelect = document.getElementById('chapterPlanGoal');
+      const chapterRateSelect = document.getElementById('chapterPlanRate');
+      chapterGoalSelect.replaceChildren(...STRAT_ERROR_GOALS.map(goal =>
+        el('option', { value: goal, textContent: '±' + fmtPoints(goal) })));
+      chapterRateSelect.replaceChildren(...STRAT_RESPONSE_RATES.map(rate =>
+        el('option', { value: rate, textContent: rate + '%' })));
+      chapterGoalSelect.value = '0.03';
+      chapterRateSelect.value = '50';
+      document.getElementById('chapterPlanHead').replaceChildren(el('tr', null, [
+        el('th', { scope: 'col', textContent: '規劃邀請／回收率' }),
+        ...STRAT_RESPONSE_RATES.map(rate => el('th', { scope: 'col', textContent: rate + '%' }))
+      ]));
+      document.getElementById('newHireBudgetRows').replaceChildren(...STRAT_ERROR_GOALS.map(goal => el('tr', null, [
+        el('th', { scope: 'row', textContent: '±' + fmtPoints(goal) }),
+        ...[NEW_HIRE_POPULATION, 100000].map(population =>
+          el('td', { textContent: fmtInt(Stats.sampleSizeFPC(population, goal, 0.95, 0.5)) + ' 份' }))
+      ])));
+
+      function updateChapterPlanning() {
+        chapterSimResults = null;
+        renderChapterPlanning();
+      }
+      chapterGoalSelect.addEventListener('change', updateChapterPlanning);
+      chapterRateSelect.addEventListener('change', updateChapterPlanning);
+      document.getElementById('chapterSimSize').addEventListener('change', updateChapterPlanning);
+      document.getElementById('chapterPlanBody').addEventListener('click', event => {
+        const button = event.target.closest('[data-rate]');
+        if (!button) return;
+        const { rate, design } = button.dataset;
+        chapterRateSelect.value = rate;
+        updateChapterPlanning();
+        document.querySelector(`#chapterPlanBody [data-design="${design}"][data-rate="${rate}"]`)
+          ?.focus({ preventScroll: true });
+      });
+      document.getElementById('btnChapterSim').addEventListener('click', runChapterSimulation);
+
       function renderSampleSize() {
         const N = Math.round(clamp(document.getElementById('ssPopInput').value, 20, 200000));
         const moePct = clamp(document.getElementById('ssMoe').value, 1, 10);
@@ -3387,7 +4140,7 @@
 
       function buildNumberRow(label, val, min, max, step, onChange) {
         const inp = el('input', {
-          type: 'number', value: val, min, max, step,
+          type: 'number', value: val, min, max, step, 'aria-label': label,
           onInput: (e) => { onChange(clamp(e.target.value, min, max)); renderHypothesisResults(); }
         });
         return el('div', { className: 'control-group' }, [
@@ -3419,14 +4172,14 @@
         } else if (activeHt === 'paired') {
           const st = htState.paired;
           box.appendChild(el('h4', { style: { marginTop: 0 }, textContent: '成對樣本 t 檢定（同一批人前後測）' }));
-          box.appendChild(el('p', { className: 'small', textContent: '優點：扣除個人天生寬嚴差異，檢定力比獨立樣本高得多。' }));
+          box.appendChild(el('p', { className: 'small', textContent: '同一人的兩次評分配在一起，先算各人的變化，再合併。' }));
           box.appendChild(buildNumberRow('完成前後測的主管人數 (n)', st.n, 5, 2000, 5, v => { st.n = Math.round(v); }));
           box.appendChild(buildNumberRow('前後平均進步分數 (d̄ = 後 - 前)', st.dMean, -3, 3, 0.05, v => { st.dMean = v; }));
           box.appendChild(buildNumberRow('個人差異分數之標準差 (s_d)', st.dSd, 0.05, 3, 0.05, v => { st.dSd = v; }));
         } else if (activeHt === 'chisq') {
           const st = htState.chisq;
           box.appendChild(el('h4', { style: { marginTop: 0 }, textContent: '卡方獨立性檢定（跨國 × 留任意願人數表）' }));
-          box.appendChild(el('p', { className: 'small', textContent: '直接修改各格回收人數，右側將顯示標準化殘差（|Z| > 2 表示該格顯著異常）。' }));
+          box.appendChild(el('p', { className: 'small', textContent: '修改各格人數，圖上會標出實測與預期落差特別大的格子，供後續追查。' }));
           const tbl = el('table', { className: 'data-table' });
           const thead = el('thead', null, el('tr', null, [
             el('th', { textContent: '據點' }),
@@ -3435,8 +4188,8 @@
           const tbody = el('tbody', null, st.rows.map((rName, ri) => {
             return el('tr', null, [
               el('td', { textContent: rName }),
-              ...st.cols.map((_, ci) => el('td', null, el('input', {
-                type: 'number', min: 1, max: 5000, step: 1, value: st.matrix[ri][ci],
+              ...st.cols.map((category, ci) => el('td', null, el('input', {
+                type: 'number', min: 1, max: 5000, step: 1, value: st.matrix[ri][ci], 'aria-label': rName + ' ' + category,
                 onInput: (e) => { st.matrix[ri][ci] = Math.round(clamp(e.target.value, 1, 5000)); renderHypothesisResults(); }
               })))
             ]);
@@ -3447,7 +4200,7 @@
         } else if (activeHt === 'anova') {
           const st = htState.anova;
           box.appendChild(el('h4', { style: { marginTop: 0 }, textContent: '單因子 ANOVA（一次比較 4 個分公司均分）' }));
-          box.appendChild(el('p', { className: 'small', textContent: '為什麼不兩兩做 t 檢定？4 組有 C(4,2)=6 對，若各自用 α=0.05，整體誤報率會膨脹到 1 - 0.95⁶ = 26.5%！' }));
+          box.appendChild(el('p', { className: 'small', textContent: '四組有六對可比。比的次數越多，至少一次誤報的風險也會累積。若要追查哪一對有差，需用適合的多重比較方法。' }));
           const tbl = el('table', { className: 'data-table' });
           tbl.appendChild(el('thead', null, el('tr', null, [
             el('th', { textContent: '據點' }), el('th', { textContent: 'n' }), el('th', { textContent: '平均分' }), el('th', { textContent: 'SD' })
@@ -3539,6 +4292,15 @@
         container.replaceChildren(svg);
       }
 
+      function renderChartExample(id, story, reading, survey) {
+        document.getElementById(id).replaceChildren(
+          el('h4', { textContent: '用生活例子看圖' }),
+          el('p', { textContent: story }),
+          el('p', null, [el('strong', { textContent: '看圖時 ' }), reading]),
+          el('p', null, [el('strong', { textContent: '帶回員工問卷 ' }), survey])
+        );
+      }
+
       function renderHypothesisResults() {
         const kpis = document.getElementById('htKpis');
         const chartWrap = document.getElementById('htChartWrap');
@@ -3567,6 +4329,10 @@
 
           const lim = Math.max(4.2, Math.abs(z) + 1);
           drawTestDistChart(chartWrap, { xMin: -lim, xMax: lim, pdfFn: x => Stats.normalPDF(x), statVal: z, critVal: 1.96, twoTail: true, statLabel: 'Z' });
+          renderChartExample('htChartExample',
+            '去年和今年各抽不同的同學，問他們喜不喜歡運動會。就算兩年其實一樣受歡迎，抽到的同學不同，說「喜歡」的比例也會上下跳。',
+            '山形曲線表示假設兩年一樣時，抽樣可能出現的差距。中間常見，兩端粉紅處少見。直線是這次看到的差距，用抽樣波動的大小換算後畫上去。直線進入粉紅處，就達到圖上的顯著門檻。',
+            `圖上去年是 ${fmtPct(r1)}，今年是 ${fmtPct(r2)}，差距 ${fmtPoints(Math.abs(diff))}。先確認問卷題目和抽樣方式可比較，再看這個差距對公司有多重要。`);
 
           concl.className = 'callout ' + (sig ? 'emerald' : 'amber');
           concl.replaceChildren(
@@ -3596,6 +4362,10 @@
 
           const lim = Math.max(4.2, Math.abs(tVal) + 1);
           drawTestDistChart(chartWrap, { xMin: -lim, xMax: lim, pdfFn: x => Stats.tPDF(x, df), statVal: tVal, critVal: tCritical95(df), twoTail: true, statLabel: 't' });
+          renderChartExample('htChartExample',
+            '一班在圖書館自習，一班在教室自習，大家用 1 到 5 分評自己的專注程度。一班分數可能都在 4 分附近，另一班可能有人給 1 分、有人給 5 分。兩班的平均和分數散開的程度都值得看。',
+            '曲線中間代表兩組平均本來一樣時常見的抽樣波動。直線越遠，代表這次的分差相對於波動越大。兩邊粉紅區代表達到顯著門檻。',
+            `圖上比較兩群不同的員工。遠距組平均 ${fmtNum(m1)} 分、現場組 ${fmtNum(m2)} 分，差 ${fmtNum(Math.abs(diff))} 分。也可追問兩組工作內容是否一樣，幫助理解差距從哪裡來。`);
 
           concl.className = 'callout ' + (sig ? 'emerald' : 'amber');
           concl.replaceChildren(
@@ -3620,11 +4390,15 @@
 
           const lim = Math.max(4.2, Math.abs(tVal) + 1);
           drawTestDistChart(chartWrap, { xMin: -lim, xMax: lim, pdfFn: x => Stats.tPDF(x, df), statVal: tVal, critVal: tCritical95(df), twoTail: true, statLabel: 't' });
+          renderChartExample('htChartExample',
+            '同一批同學練投籃前後各投十球。小安從投進 3 球到 5 球，記為多 2 球。每個人都先算自己的變化，最後才把這些變化平均。',
+            '橫軸的 0 代表平均沒有變化。直線往右代表平均提高，往左代表平均下降。進到任一側粉紅區時，這次的變化達到顯著門檻。',
+            `圖上有 ${fmtInt(n)} 位主管完成前後測，平均變化 ${dMean >= 0 ? '+' : ''}${fmtNum(dMean)} 分。若想進一步確認變化來自培訓，可以和同期未參加培訓的一組比較。`);
 
           concl.className = 'callout ' + (sig ? 'emerald' : 'amber');
           concl.replaceChildren(
-            el('div', { className: 'callout-title', textContent: sig ? '商業判讀：同一批主管在介入前後有顯著改變！' : '商業判讀：尚無法確認培訓帶來顯著分數提升' }),
-            el('div', { textContent: `成對設計特別適合評估「員工專案／主管培訓」成效。注意：在匿名問卷下，可請同仁自訂專屬匿名代號（如手機末四碼＋出生月日）以安全配對前後測，無須揭露姓名。` })
+            el('div', { className: 'callout-title', textContent: sig ? '同一批主管的前後分數達到顯著差異' : '目前證據還不足以判定這批主管有變化' }),
+            el('div', { textContent: '需要配對前後測時，可由問卷管理者發放隨機代碼，並限制對照資料的存取權限。' })
           );
         } else if (activeHt === 'chisq') {
           const { rows, cols, matrix } = htState.chisq;
@@ -3687,22 +4461,26 @@
               }));
               svg.appendChild(svgEl('text', {
                 x: x + (cellW - 8) / 2, y: y + (cellH - 6) / 2 + 13, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#334155',
-                textContent: `殘差 Z = ${cell.z >= 0 ? '+' : ''}${cell.z.toFixed(2)}` + (Math.abs(cell.z) >= 2 ? ' ★異常' : '')
+                textContent: `殘差 Z = ${cell.z >= 0 ? '+' : ''}${cell.z.toFixed(2)}` + (Math.abs(cell.z) >= 2 ? ' ★留意' : '')
               }));
             }
           });
           chartWrap.replaceChildren(svg);
 
           // 找最大異常格
-          let maxCell = { r: '', c: '', z: 0 };
+          let maxCell = { r: rows[0], c: cols[0], ...stdRes[0][0] };
           rows.forEach((r, i) => cols.forEach((c, j) => {
-            if (Math.abs(stdRes[i][j].z) > Math.abs(maxCell.z)) maxCell = { r, c, z: stdRes[i][j].z };
+            if (Math.abs(stdRes[i][j].z) > Math.abs(maxCell.z)) maxCell = { r, c, ...stdRes[i][j] };
           }));
+          renderChartExample('htChartExample',
+            '三個班選午餐，答案是飯、麵或三明治。先想像各班選這三種的比例都跟全校一樣，再算每班原本預計有幾人選麵。把預計人數和真的選麵的人數比較，就知道哪一格值得注意。',
+            '每格的「實測」是實際數到的人數，「預期」是各組比例一樣時算出的人數。綠格代表比預期多，紅格代表比預期少，黑框標出差得比較多的格子。',
+            `例如「${maxCell.r}／${maxCell.c}」實際有 ${fmtInt(maxCell.O)} 人，預期約 ${fmtNum(maxCell.E, 1)} 人。整體卡方檢定用來看據點和留任意願有沒有關聯。要了解原因，可以再檢查班別、職務或年資。`);
 
           concl.className = 'callout ' + (sig ? 'emerald' : 'amber');
           concl.replaceChildren(
-            el('div', { className: 'callout-title', textContent: sig ? '商業判讀：各據點的留任意願結構存在顯著差異！' : '商業判讀：各據點結構相近，未見顯著落差' }),
-            el('div', { textContent: `卡方檢定只能告訴你「整體有差」，務必看上方熱力圖的「調整後標準化殘差（|Z| ≥ 2 標黑框）」才能精準定位！目前最突出的是「${maxCell.r} × ${maxCell.c}」（Z = ${maxCell.z >= 0 ? '+' : ''}${maxCell.z.toFixed(2)}），代表該據點此類別比例明顯${maxCell.z > 0 ? '高於' : '低於'}全集團水準。` })
+            el('div', { className: 'callout-title', textContent: sig ? '整體資料支持據點與留任意願有關聯' : '目前證據還不足以判定據點與留任意願有關聯' }),
+            el('div', { textContent: '黑框可用來決定先追查哪些格子。若要正式找出哪些格子有差異，還要考慮同時比較多格帶來的誤報風險。' })
           );
         } else if (activeHt === 'anova') {
           const groups = htState.anova.groups;
@@ -3728,11 +4506,12 @@
           // 繪製各據點平均分 ± 95% CI 森林圖
           const W = 720, H = 230, padL = 110, padR = 30, padT = 26, padB = 34;
           const svg = svgEl('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}` });
-          const minX = 2.5, maxX = 5.0;
+          const minX = Math.max(1, Math.min(2.5, ...groups.map(g => Math.floor((g.mean - 1.96 * g.sd / Math.sqrt(g.n)) * 2) / 2)));
+          const maxX = 5;
           const xOf = v => padL + ((clamp(v, minX, maxX) - minX) / (maxX - minX)) * (W - padL - padR);
           const rowH = (H - padT - padB) / k;
 
-          for (let tick = 2.5; tick <= 5.0; tick += 0.5) {
+          for (let tick = minX; tick <= maxX; tick += 0.5) {
             const x = xOf(tick);
             svg.appendChild(svgEl('line', { x1: x, y1: padT, x2: x, y2: H - padB, stroke: '#e2e8f0' }));
             svg.appendChild(svgEl('text', { x, y: H - 12, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#64748b', textContent: tick.toFixed(1) + '分' }));
@@ -3750,9 +4529,14 @@
             svg.appendChild(svgEl('text', { x: padL - 10, y: y + 4, 'text-anchor': 'end', 'font-size': 12, 'font-weight': 600, fill: '#334155', textContent: `${g.name} (n=${g.n})` }));
             svg.appendChild(svgEl('line', { x1: xOf(g.mean - ciHalf), y1: y, x2: xOf(g.mean + ciHalf), y2: y, stroke: color, 'stroke-width': 3.5, 'stroke-linecap': 'round' }));
             svg.appendChild(svgEl('circle', { cx: xOf(g.mean), cy: y, r: 6, fill: color, stroke: '#fff', 'stroke-width': 1.5 }));
-            svg.appendChild(svgEl('text', { x: xOf(g.mean + ciHalf) + 8, y: y + 4, 'font-size': 11, 'font-weight': 700, fill: color, textContent: `${g.mean.toFixed(2)} ± ${ciHalf.toFixed(2)}` }));
+            svg.appendChild(svgEl('text', { x: Math.min(xOf(g.mean + ciHalf) + 8, W - 65), y: y + 4, 'font-size': 11, 'font-weight': 700, fill: color, textContent: `${g.mean.toFixed(2)} ± ${ciHalf.toFixed(2)}` }));
           });
           chartWrap.replaceChildren(svg);
+          const lowest = groups.reduce((result, group) => group.mean < result.mean ? group : result);
+          renderChartExample('htChartExample',
+            '四個班都吃同一間餐廳的午餐，每班用 1 到 5 分給評價。ANOVA 先問四班的平均分數是否有差。如果整體有差，再查到底是哪兩班差最多。',
+            '每個點是一組的平均分。橫線是這個平均分的近似信賴區間，黑虛線是把各組回覆合起來的平均，可用來對照。',
+            `圖上 ${lowest.name} 的平均是 ${fmtNum(lowest.mean)} 分，合併後是 ${fmtNum(grandMean)} 分。要判定特定兩個據點是否有差，再用有調整門檻的兩兩比較。`);
 
           concl.className = 'callout ' + (sig ? 'emerald' : 'amber');
           concl.replaceChildren(
@@ -3785,7 +4569,7 @@
         const alpha = clamp(document.getElementById('pwrAlpha').value, 0.005, 0.2);
 
         document.getElementById('pwrP1Val').textContent = Math.round(p1 * 100) + '%';
-        document.getElementById('pwrMdeVal').textContent = '+' + (mde * 100).toFixed(1) + '%';
+        document.getElementById('pwrMdeVal').textContent = '+' + fmtPoints(mde);
         document.getElementById('pwrNVal').textContent = fmtInt(n) + ' 人';
         document.getElementById('pwrAlphaVal').textContent = alpha.toFixed(2);
 
@@ -3804,17 +4588,21 @@
         const reqN80 = Math.ceil(Math.pow(zAlpha * Math.sqrt(2 * pBar * (1 - pBar)) + zBeta80 * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2)), 2) / Math.max(1e-6, mde * mde));
 
         document.getElementById('pwrKpis').replaceChildren(
-          makeKpi('統計檢定力 Power (1 - β)', fmtPct(power, 1), power >= 0.8 ? '達標（業界標準 ≥ 80%）' : '檢定力不足：容易漏看真實進步', power >= 0.8 ? 'emerald' : 'rose'),
-          makeKpi('型二錯誤 β（漏報風險）', fmtPct(beta, 1), '明明有改善卻誤判「沒差」的機率', beta <= 0.2 ? 'teal' : 'amber'),
-          makeKpi('型一錯誤 α（誤報風險）', fmtPct(alpha, 1), '明明沒差卻誤判「有效」的機率', 'primary'),
+          makeKpi('統計檢定力 Power (1 - β)', fmtPct(power, 1), power >= 0.8 ? '達到本工具的 80% 規劃目標' : '還沒達到 80% 規劃目標', power >= 0.8 ? 'emerald' : 'rose'),
+          makeKpi('型二錯誤 β（漏報風險）', fmtPct(beta, 1), '兩組真的有設定的差距，卻沒有測出來的機率', beta <= 0.2 ? 'teal' : 'amber'),
+          makeKpi('型一錯誤 α（誤報風險）', fmtPct(alpha, 1), '兩組真的一樣，卻判為有差的機率', 'primary'),
           makeKpi('達 80% 檢定力最低每組樣本', fmtInt(reqN80) + ' 人', `兩組合計需 ${fmtInt(reqN80 * 2)} 份有效問卷`, 'amber')
         );
 
         const recBox = document.getElementById('pwrRecBox');
         recBox.replaceChildren(
-          el('div', { className: 'callout-title', textContent: power >= 0.8 ? '樣本量足以支撐這項商業決策！' : '警示：目前每組 ' + fmtInt(n) + ' 人抓不太出 +' + (mde * 100).toFixed(1) + '% 的差異' }),
-          el('div', { textContent: `想以 80% 把握度偵測從 ${Math.round(p1 * 100)}% 變動至 ${(p2 * 100).toFixed(1)}% 的差異，每組至少需要 ${fmtInt(reqN80)} 人。若預算有限無法抽這麼多人，必須誠實告訴主管：我們只能穩健偵測出較大幅度的變化。` })
+          el('div', { className: 'callout-title', textContent: '規劃每組要收幾份' }),
+          el('div', { textContent: `以 80% 檢定力規劃，要偵測從 ${fmtPct(p1)} 到 ${fmtPct(p2)} 的差異，估計每組需收 ${fmtInt(reqN80)} 份。可依實際要辨識的差距，調整每組份數。` })
         );
+        renderChartExample('pwrChartExample',
+          '假想學校在試新午餐菜單。即使學生其實一樣喜歡兩種菜單，每次問到的人不同，結果也會波動。如果新菜單真的更受歡迎，問到的人太少時，這次也可能剛好沒看出差距。',
+          '灰線是假設兩組真的一樣，藍線是假設兩組真的有你設定的差距。紅色是把本來一樣的兩組看成有差，橘色是漏掉真的差距，綠色是成功測出兩組有差。',
+          `假設滿意度真的從 ${fmtPct(p1)} 變成 ${fmtPct(p2)}，每組收 ${fmtInt(n)} 份。同樣的調查重做 100 次，這個模型估計約 ${fmtInt(power * 100)} 次測得出來、約 ${fmtInt(beta * 100)} 次會漏掉。試著增加每組份數，再看橘色區會縮小多少。`);
 
         // 繪製 H0 / H1 雙峰互動曲線
         const wrap = document.getElementById('pwrChartWrap');
@@ -3855,6 +4643,7 @@
 
         // Power（綠色）
         fillArea(y1s, critDiff, xMax, 'rgba(16, 185, 129, 0.30)');
+        fillArea(y1s, xMin, -critDiff, 'rgba(16, 185, 129, 0.30)');
         // Beta 漏報（橘色）
         fillArea(y1s, -critDiff, critDiff, 'rgba(245, 158, 11, 0.28)');
         // Alpha 誤報（紅色）
@@ -3866,18 +4655,21 @@
         svg.appendChild(svgEl('polyline', { points: xs.map((x, i) => `${xOf(x).toFixed(1)},${yOf(y1s[i]).toFixed(1)}`).join(' '), fill: 'none', stroke: '#2563eb', 'stroke-width': 2.4 }));
 
         // 臨界值線
-        const cx = xOf(critDiff);
-        svg.appendChild(svgEl('line', { x1: cx, y1: padT, x2: cx, y2: padT + pH, stroke: '#e11d48', 'stroke-width': 2, 'stroke-dasharray': '5,3' }));
-        svg.appendChild(svgEl('text', { x: cx, y: 16, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, fill: '#e11d48', textContent: `顯著門檻 +${fmtPct(critDiff, 1)}` }));
+        for (const boundary of [-critDiff, critDiff]) {
+          const cx = xOf(boundary);
+          svg.appendChild(svgEl('line', { x1: cx, y1: padT, x2: cx, y2: padT + pH, stroke: '#e11d48', 'stroke-width': 2, 'stroke-dasharray': '5,3' }));
+          svg.appendChild(svgEl('text', { x: cx, y: 16, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, fill: '#e11d48', textContent: (boundary < 0 ? '−' : '+') + (Math.abs(boundary) * 100).toFixed(1) }));
+        }
 
-        svg.appendChild(svgEl('text', { x: xOf(0), y: padT + 14, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#475569', textContent: 'H₀ (0%)' }));
-        svg.appendChild(svgEl('text', { x: xOf(mde), y: padT + 14, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#2563eb', textContent: `H₁ (+${fmtPct(mde, 1)})` }));
+        svg.appendChild(svgEl('text', { x: xOf(0), y: padT + 14, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#475569', textContent: '兩組一樣' }));
+        svg.appendChild(svgEl('text', { x: xOf(mde), y: padT + 28, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#2563eb', textContent: `真的差 ${fmtPoints(mde)}` }));
 
         svg.appendChild(svgEl('line', { x1: padL, y1: padT + pH, x2: W - padR, y2: padT + pH, stroke: '#94a3b8' }));
         for (let i = 0; i <= 6; i++) {
           const v = xMin + ((xMax - xMin) * i) / 6;
-          svg.appendChild(svgEl('text', { x: xOf(v), y: H - 10, 'text-anchor': 'middle', 'font-size': 10, fill: '#64748b', textContent: (v >= 0 ? '+' : '') + fmtPct(v, 1) }));
+          svg.appendChild(svgEl('text', { x: xOf(v), y: H - 18, 'text-anchor': 'middle', 'font-size': 10, fill: '#64748b', textContent: (v >= 0 ? '+' : '') + (v * 100).toFixed(1) }));
         }
+        svg.appendChild(svgEl('text', { x: W / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 11, fill: '#475569', textContent: '兩組滿意度差距（百分點）' }));
         wrap.replaceChildren(svg);
       }
 
@@ -4146,14 +4938,23 @@
         document.getElementById('binConf').value = '0.95';
         document.getElementById('binThresh').value = 60;
         binState.sims = [];
+        newHireDraws = [];
+        document.getElementById('newHireN').value = 370;
+        document.getElementById('weightLessonSmall').value = 50;
+        document.getElementById('stratSmallCensus').value = 30;
+        chapterGoalSelect.value = '0.03';
+        chapterRateSelect.value = '50';
+        document.getElementById('chapterSimSize').value = 800;
+        chapterSimResults = null;
+        if (document.getElementById('tab-planning').classList.contains('active')) renderChapterPlanning();
 
         const stratSlider = document.getElementById('stratTotalN');
         stratSlider.max = MAX_PLANNED_RESPONSES;
-        stratSlider.value = 100;
+        stratSlider.value = DEFAULT_STRAT_SAMPLE;
         document.getElementById('stratMinN').value = 50;
         document.getElementById('stratAnon').value = 30;
         document.getElementById('stratMatrixMetric').value = 'population';
-        document.getElementById('stratErrorGoal').value = '0.05';
+        stratErrorSelect.value = DEFAULT_STRAT_GOAL;
         document.querySelector('[name="survey-audience"][value="employees"]').checked = true;
         loadSurveyScenario('region');
 
@@ -4184,6 +4985,8 @@
 
         document.querySelector('[name="intro-allocation"][value="90"]').checked = true;
         renderIntroExample();
+        renderNewHireStudy();
+        renderWeightLesson();
         renderBinomial();
         renderSampleSize();
         renderHypothesis();
@@ -4194,6 +4997,8 @@
       });
 
       // 初次載入即初始化所有模組，確保任意切換立即可用
+      renderNewHireStudy();
+      renderWeightLesson();
       renderBinomial();
       loadSurveyScenario('region');
       renderSampleSize();
