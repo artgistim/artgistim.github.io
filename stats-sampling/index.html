@@ -219,6 +219,11 @@
     .chart-details { margin-top: 12px; }
     details > summary { cursor: pointer; font-weight: 700; }
     .module-heading { margin: 0 0 14px; font-size: clamp(1.45rem, 3vw, 2rem); }
+    .scenario-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 10px; }
+    .scenario-grid button[aria-pressed="true"] { background: var(--primary-soft); border-color: var(--primary); }
+    .scenario-grid button strong { color: var(--text); }
+    #stratWeightTable input { min-width: 5em; }
+    .module-section [hidden] { display: none; }
     :focus-visible { outline: 2px solid var(--primary-dark); outline-offset: 3px; }
 
     .callout {
@@ -663,7 +668,7 @@
     </div>
     <nav class="tabs" id="mainTabs" aria-label="學習主題">
       <button class="tab-btn active" data-tab="overview" type="button" aria-current="true" aria-controls="tab-overview">開始</button>
-      <button class="tab-btn" data-tab="stratified" type="button" aria-controls="tab-stratified">怎麼抽</button>
+      <button class="tab-btn" data-tab="stratified" type="button" aria-controls="tab-stratified">分層怎麼抽</button>
       <button class="tab-btn" data-tab="samplesize" type="button" aria-controls="tab-samplesize">抽多少</button>
       <button class="tab-btn" data-tab="bias" type="button" aria-controls="tab-bias">誰沒回</button>
       <button class="tab-btn" data-tab="binomial" type="button" aria-controls="tab-binomial">結果會差多少</button>
@@ -820,27 +825,55 @@
 
     <!-- ==================== 模組 2：隨機分層抽樣策略（核心） ==================== -->
     <section class="module-section" id="tab-stratified">
-      <h2 class="module-heading" tabindex="-1">各據點要怎麼抽？</h2>
-      <div class="callout teal">
-        <div>可以把全公司放在同一份名單抽，也可以先按據點分組，在每組內隨機抽人。假設總部 900 人、工廠 100 人，按比例抽 100 人，工廠只有 10 個名額。若要單獨分析工廠，可以多留名額，算全公司時再用兩地原本的人數比例加權。</div>
+      <h2 class="module-heading" tabindex="-1">怎麼抽，才能涵蓋員工的不同聲音？</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>先按地區分組，再在各區抽籤</h3>
+          <p>假設北區 900 人、南區 100 人。目標收 100 份，按人數比例分配就是北區 90 份、南區 10 份。若兩區的回收率都估 50%，就在北區名單隨機邀請 180 人，南區邀請 20 人。</p>
+          <p class="muted">先確認名單上有每人的員工編號和地區。如果手上只有各區的總人數，可以先試算名額，再請保管名單的同仁在各區內抽籤。完整名單讓區內每位員工都有被邀請的機會。</p>
+        </div>
+        <div class="card">
+          <h3>想看全公司，還是每區也要單獨看？</h3>
+          <p><strong>看全公司</strong>，先試按比例抽。<strong>南區也要單獨看</strong>，可以多留份數。試選「先保留各組最低份數」，看南區份數增加多少。算全公司時，北區仍占 90%、南區占 10%。</p>
+          <p class="muted">地區分層可以管各區邀請名額。區內的不同職能、職等都有機會被抽到，實際各收幾份則會變動。比方說，南區只有 5 位主管，隨機抽到的 10 份可能一位主管都沒有。</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>依問卷目的選方案</h3>
+        <div class="scenario-grid" role="group" aria-label="調查方案">
+          <button class="roadmap-card" type="button" data-survey-scenario="all" aria-pressed="false">
+            <strong>全抽（全員邀請）</strong><span class="muted">例如年度員工體驗調查，希望每位員工都能回覆</span>
+          </button>
+          <button class="roadmap-card" type="button" data-survey-scenario="region" aria-pressed="true">
+            <strong>分地區抽</strong><span class="muted">例如調查各區通勤需求，名單只需要地區</span>
+          </button>
+          <button class="roadmap-card" type="button" data-survey-scenario="region-function" aria-pressed="false">
+            <strong>分地區 × 職能抽</strong><span class="muted">例如各區的營運與專業支援需要不同訓練</span>
+          </button>
+          <button class="roadmap-card" type="button" data-survey-scenario="region-function-grade" aria-pressed="false">
+            <strong>分地區 × 職能 × 職等抽</strong><span class="muted">例如要比較同區同職能的主管與非主管對新制度的看法</span>
+          </button>
+        </div>
+        <p id="stratScenarioSummary" aria-live="polite" aria-atomic="true"></p>
+        <p class="small">先列出哪些群體的意見需要單獨判讀，再決定分層到哪一級。小組可以提高邀請比例，必要時邀請整組。回收不足或有辨識風險時，可把小組納入上層結果，並視需要安排個別訪談。</p>
+        <details class="chart-details">
+          <summary>名單缺欄位時怎麼辦？</summary>
+          <p class="muted">分層前要知道哪些人屬於哪一組。若職能或職等只能等問卷回收後才知道，可以描述填答者的分布，並檢查各組樣本是否足夠。若要按「地區 × 職能」加權，需要掌握每個交叉組的全體員工人數；手上只有各區和各職能的總人數，還無法算出各交叉組的占比。</p>
+        </details>
       </div>
 
       <div class="card">
         <h3>
-          <span>1. 填寫各據點資料</span>
-          <div class="btn-row" style="margin-top:0">
-            <button class="btn sm" id="btnPresetMNC" type="button">情境 1：跨國製造與科技集團</button>
-            <button class="btn sm" id="btnPresetHQ" type="button">情境 2：總部獨大＋海外小據點</button>
-            <button class="btn sm" id="btnPresetDivergent" type="button">情境 3：據點意見極度分歧</button>
-            <button class="btn sm teal" id="btnAddStratum" type="button">＋ 新增據點</button>
-          </div>
+          <span>1. 填入各組人數</span>
+          <button class="btn sm teal" id="btnAddStratum" type="button">＋ 新增一組</button>
         </h3>
+        <p class="muted">只知道地區時，每個地區一列。若手上也沒有過去的滿意度資料，可以先用 50% 估算抽樣誤差。回收率請用可比的過往紀錄；50% 是這裡的示範值。</p>
         <div class="table-scroll">
           <table class="data-table" id="strataInputTable">
             <thead>
               <tr>
-                <th>據點／子公司名稱</th>
-                <th>母體人數 (N<sub>h</sub>)</th>
+                <th>分組名稱</th>
+                <th>員工人數</th>
                 <th>假設滿意度（%）</th>
                 <th>預估回收率（%）</th>
                 <th>操作</th>
@@ -849,43 +882,53 @@
             <tbody id="strataInputBody"></tbody>
           </table>
         </div>
+        <details class="chart-details" id="stratOtherPresets">
+          <summary>載入範例資料</summary>
+          <div class="btn-row">
+            <button class="btn sm" id="btnPresetRegion" type="button">只知道地區</button>
+            <button class="btn sm" id="btnPresetMNC" type="button">跨國製造與科技集團</button>
+            <button class="btn sm" id="btnPresetHQ" type="button">總部大、海外據點小</button>
+            <button class="btn sm" id="btnPresetDivergent" type="button">各組滿意度差距大</button>
+          </div>
+        </details>
       </div>
 
       <div class="card">
         <h3>2. 設定要收幾份、怎麼分配</h3>
         <div class="grid-4">
-          <div class="control-group">
+          <div class="control-group" id="stratBudgetControl">
             <div class="control-label">
-              <label for="stratTotalN">總目標有效樣本數 (n)</label>
-              <span class="control-val" id="stratTotalNVal">500 人</span>
+              <label for="stratTotalN">全公司目標回收份數</label>
+              <span class="control-val" id="stratTotalNVal">100 份</span>
             </div>
-            <input type="range" id="stratTotalN" min="60" max="3000" step="1" value="500">
+            <input type="range" id="stratTotalN" min="60" max="3000" step="1" value="100">
           </div>
-          <div class="control-group">
+          <div class="control-group" id="stratMethodControl">
             <div class="control-label">
               <label for="stratMethod">抽樣方式</label>
-              <span class="control-val" id="stratMethodBadge">保底混合</span>
+              <span class="control-val" id="stratMethodBadge">按人數比例分層</span>
             </div>
             <select id="stratMethod">
+              <option value="census" hidden>全員邀請</option>
               <option value="srs">1. 全公司一起抽（簡單隨機）</option>
-              <option value="proportional">2. 按各據點人數比例抽</option>
-              <option value="equal">3. 各據點抽相近份數</option>
-              <option value="neyman">4. 依據點人數和意見分散程度分配（奈曼）</option>
-              <option value="hybrid" selected>5. 先保留各據點的最低份數</option>
+              <option value="proportional" selected>2. 按各組人數比例抽</option>
+              <option value="equal">3. 各組抽相近份數</option>
+              <option value="neyman">4. 依人數和意見分散程度分配（奈曼）</option>
+              <option value="hybrid">5. 先保留各組最低份數</option>
             </select>
           </div>
-          <div class="control-group">
+          <div class="control-group" id="stratFloorControl">
             <div class="control-label">
-              <label for="stratMinN">保底策略：單據點最低有效樣本 (n<sub>min</sub>)</label>
-              <span class="control-val" id="stratMinNVal">50 人</span>
+              <label for="stratMinN">各組保留的最低份數</label>
+              <span class="control-val" id="stratMinNVal">50 份</span>
             </div>
             <input type="range" id="stratMinN" min="10" max="150" step="5" value="50">
-            <div class="small">只影響保底方案。若總份數不夠，或據點人數太少，配額會低於設定值。</div>
+            <div class="small">只影響保底方案。若總份數不夠，或該組人數太少，配額會低於設定值。</div>
           </div>
           <div class="control-group">
             <div class="control-label">
               <label for="stratAnon">匿名保護／單獨報告門檻</label>
-              <span class="control-val" id="stratAnonVal">30 人</span>
+              <span class="control-val" id="stratAnonVal">30 份</span>
             </div>
             <input type="range" id="stratAnon" min="5" max="100" step="5" value="30">
             <div class="small">這是最低回收份數設定。實際公開報告還需確認公司規則與隱私風險。</div>
@@ -906,13 +949,13 @@
           <span id="stratDetailTitle">各據點抽樣配額、發放名單與事後加權明晰表</span>
           <span class="badge info" id="stratTrueMeanBadge">全公司真實滿意度：—</span>
         </h3>
-        <p class="small">想收 50 份、回收率估 50%，就規劃邀請 100 人。若據點只有 80 人，即使全員都收到邀請，平均也只預計收 40 份。抽樣誤差欄以收足目標份數、同據點的有效回覆可當作隨機樣本為前提。</p>
+        <p class="small">想收 50 份、回收率估 50%，就規劃邀請 100 人。若據點只有 80 人，即使全員都收到邀請，平均也只預計收 40 份。各組抽樣誤差採常態近似，以收足且有效回覆可當作隨機樣本為前提。目標少於 10 份且未涵蓋全組時，表內略過該組的近似誤差。</p>
         <div class="table-scroll">
           <table class="data-table">
             <thead>
               <tr>
-                <th>據點</th>
-                <th>母體 N<sub>h</sub></th>
+                <th>分組</th>
+                <th>員工人數</th>
                 <th id="stratCountHeading">目標回收份數</th>
                 <th>規劃邀請人數</th>
                 <th>預估回收份數</th>
@@ -927,7 +970,42 @@
         </div>
       </div>
 
-      <details class="card">
+      <div class="card">
+        <h3>3. 回收後，算權重、DEFF 與等效樣本數</h3>
+        <p>先填每組實際收到的有效份數，再比對員工占比和回覆占比。若某組占員工 10%，只占回覆 5%，每份乘以 2。若事先多抽小組，讓它占回覆 20%，每份就乘以 0.5。最後算全公司時，這組都占 10%。</p>
+        <div class="btn-row">
+          <button class="btn sm" id="btnDemoWeights" type="button">帶入示範回收</button>
+          <button class="btn sm" id="btnClearWeights" type="button">清除回收份數</button>
+        </div>
+        <div class="table-scroll chart-details">
+          <table class="data-table" id="stratWeightTable">
+            <thead>
+              <tr>
+                <th>分組</th>
+                <th>員工人數</th>
+                <th>員工占比</th>
+                <th>實際回覆份數</th>
+                <th>回覆占比</th>
+                <th>每份回覆的相對權重</th>
+              </tr>
+            </thead>
+            <tbody id="stratWeightBody"></tbody>
+          </table>
+        </div>
+        <div class="kpi-grid chart-details" id="stratWeightKpis"></div>
+        <div class="callout teal" id="stratWeightMessage" aria-live="polite"></div>
+        <details class="chart-details">
+          <summary>權重、DEFF、等效樣本數各代表什麼？</summary>
+          <ul>
+            <li><strong>權重</strong>是「員工占比 ÷ 回覆占比」。群體在全公司的比重越高、收到的份數越少，每份權重就越大。</li>
+            <li><strong>Kish 權重設計效應（DEFF）</strong>只估計權重不均增加的變異。所有回覆權重一樣時是 1。數字越高，表示結果越依賴部分高權重回覆。完整抽樣設計的 DEFF 還會受分層方式和題目影響。</li>
+            <li><strong>等效樣本數</strong>是「有效回覆總份數 ÷ Kish DEFF」。例如收了 200 份、DEFF 是 1.25，按權重差異估算，精度約等效於 160 份等權重回覆。</li>
+          </ul>
+          <p>等效樣本數用來看整體精度。小組能否單獨報告，要看該組實收份數、精度和隱私門檻。加權也無法補出完全沒回覆的組，或修正同一組內有回與沒回的人看法不同造成的偏差。</p>
+        </details>
+      </div>
+
+      <details class="card" id="stratCompareCard">
         <summary>比較五種抽法</summary>
         <div class="table-scroll chart-details">
           <table class="data-table" id="stratCompareTable">
@@ -951,11 +1029,11 @@
       <div class="grid-2">
         <div class="card">
           <h3>抽中的人分布在哪些據點？</h3>
-          <p class="small">每個點約代表數位員工。實心點顯示以目標回收份數模擬抽中的樣本。切換「全公司一起抽」和「先保留各據點的最低份數」，觀察小據點有何不同。</p>
+          <p class="small">每個點約代表數位員工。分層抽樣時，實心點代表按目標回收份數抽中的樣本；全員邀請時，實心點代表所有人都獲邀。</p>
           <div class="svg-wrap" id="stratDotWrap"></div>
           <div class="legend-row" id="stratDotLegend"></div>
         </div>
-        <div class="card">
+        <div class="card" id="stratSimCard">
           <h3>重抽時，全公司估計會差多少？</h3>
           <p class="small">有色長條表示分層抽樣的結果，灰色輪廓表示全公司一起抽。分布越窄，重抽的結果越接近。黑線是模擬中的真實值。兩種抽法使用相同的有效份數，並假設抽中的人都有回覆。</p>
           <div class="svg-wrap" id="stratSimWrap"></div>
@@ -1970,6 +2048,33 @@
       // =========================================================================
       const STRATA_COLORS = ['#2563eb', '#0d9488', '#d97706', '#7c3aed', '#e11d48', '#059669', '#0284c7', '#c026d3'];
 
+      const SURVEY_EXAMPLE = [
+        { region: '北區', function: '營運', grade: '非主管', N: 540 },
+        { region: '北區', function: '營運', grade: '主管', N: 30 },
+        { region: '北區', function: '專業支援', grade: '非主管', N: 315 },
+        { region: '北區', function: '專業支援', grade: '主管', N: 15 },
+        { region: '南區', function: '營運', grade: '非主管', N: 85 },
+        { region: '南區', function: '營運', grade: '主管', N: 4 },
+        { region: '南區', function: '專業支援', grade: '非主管', N: 10 },
+        { region: '南區', function: '專業支援', grade: '主管', N: 1 }
+      ];
+
+      const SURVEY_SCENARIOS = {
+        all: { dimensions: ['region'], note: '範例的 1,000 人全數獲邀。表內按地區檢查回收，若回覆比重和員工比重不同，可以再試地區加權。' },
+        region: { dimensions: ['region'], note: '同一間公司的 1,000 人，先依地區分成 2 組。僅有地區名單時，用這個方案規劃各區抽樣。' },
+        'region-function': { dimensions: ['region', 'function'], note: '把 1,000 人依地區和職能分成 4 組。每人只在一組，即使南區的專業支援人少，也能先規劃邀請名額。' },
+        'region-function-grade': { dimensions: ['region', 'function', 'grade'], note: '把 1,000 人分成 8 組，最小組只有 1 人。可規劃邀請這位員工，並把太小、可能辨識身分的群體併到較大的群體報告。' }
+      };
+
+      function groupSurveyExample(scenario) {
+        const groups = new Map();
+        for (const cell of SURVEY_EXAMPLE) {
+          const name = SURVEY_SCENARIOS[scenario].dimensions.map(key => cell[key]).join('／');
+          groups.set(name, (groups.get(name) || 0) + cell.N);
+        }
+        return Array.from(groups, ([name, N]) => ({ name, N, p: 50, r: 50 }));
+      }
+
       const PRESETS = {
         mnc: [
           { name: '台灣總部 (TW)', N: 2000, p: 74, r: 65 },
@@ -1994,7 +2099,7 @@
         ]
       };
 
-      let strataData = PRESETS.mnc.map(x => ({ ...x }));
+      let strataData;
       let lastStratSimResult = null;
 
       // 遞迴配額工具（含各層上下限截斷，確保總和精準等於 targetN）
@@ -2007,9 +2112,12 @@
 
         // 若保底總和已超過預算，依保底比例縮減
         if (sumFloor > total) {
-          const scaled = alloc.map(a => Math.floor((a / sumFloor) * total));
-          let rem = total - scaled.reduce((a, b) => a + b, 0);
-          const idxOrder = scaled.map((_, i) => i).sort((a, b) => (alloc[b] - scaled[b]) - (alloc[a] - scaled[a]));
+          const base = alloc.map(a => Math.min(a, 1));
+          const baseSum = base.reduce((a, b) => a + b, 0);
+          const quotas = alloc.map((a, i) => base[i] + (a - base[i]) * (total - baseSum) / (sumFloor - baseSum));
+          const scaled = quotas.map(Math.floor);
+          const rem = total - scaled.reduce((a, b) => a + b, 0);
+          const idxOrder = scaled.map((_, i) => i).sort((a, b) => (quotas[b] - scaled[b]) - (quotas[a] - scaled[a]));
           for (let i = 0; i < rem; i++) scaled[idxOrder[i % H]]++;
           return scaled;
         }
@@ -2074,13 +2182,21 @@
         const Ntot = Ns.reduce((a, b) => a + b, 0);
         const effTarget = Math.min(Math.round(totalN), Ntot);
 
+        if (method === 'census') return Ns;
         if (method === 'srs') {
           // SRS 期望分配為按比例，但實際每次隨機抽取會波動
           return Ns.map(Nh => effTarget * Nh / Ntot);
         }
         if (method === 'proportional') {
-          const floors = Ns.map(Nh => Math.min(Nh, 1));
-          return allocateWithBounds(Ns, caps, floors, effTarget);
+          const alloc = allocateWithBounds(Ns, caps, Ns.map(() => 0), effTarget);
+          // 先按比例分配，再從名額較充裕的組挪給完全沒分到的組。
+          alloc.forEach((count, i) => {
+            if (count > 0) return;
+            const donor = alloc.indexOf(Math.max(...alloc));
+            alloc[donor]--;
+            alloc[i]++;
+          });
+          return alloc;
         }
         if (method === 'equal') {
           const floors = Ns.map(Nh => Math.min(Nh, 1));
@@ -2113,7 +2229,8 @@
         const Ntot = strataData.reduce((a, s) => a + s.N, 0);
         const trueP = strataData.reduce((a, s) => a + s.N * s.p / 100, 0) / Ntot;
         const alloc = computeAllocation(method, totalN, minFloor);
-        const nSum = Math.min(totalN, Ntot);
+        const isCensus = method === 'census';
+        const nSum = isCensus ? Ntot : Math.min(totalN, Ntot);
         const isSrs = method === 'srs';
         const avgResp = strataData.reduce((a, s) => a + s.N / Ntot * s.r / 100, 0);
         const srsInvites = Math.min(Ntot, Math.ceil(nSum / avgResp));
@@ -2125,8 +2242,8 @@
           const nh = alloc[i];
           const share = s.N / Ntot;
           const resp = s.r / 100;
-          const moe = nh > 0 && !isSrs ? Stats.moeFPC(nh, s.N, 0.95, s.p / 100) : null;
-          const invites = isSrs ? srsInvites * share : Math.min(s.N, Math.ceil(nh / resp));
+          const moe = nh > 0 && !isSrs && !isCensus ? Stats.moeFPC(nh, s.N, 0.95, s.p / 100) : null;
+          const invites = isCensus ? s.N : isSrs ? srsInvites * share : Math.min(s.N, Math.ceil(nh / resp));
           const expected = invites * resp;
           const weight = isSrs || nh === 0 ? 1 : share / (nh / nSum);
           if (moe !== null) {
@@ -2135,16 +2252,16 @@
           }
           return {
             nh, share, moe, invites, expected, weight,
-            short: !isSrs && expected + 1e-9 < nh,
-            belowThreshold: expected + 1e-9 < anonThresh || (!isSrs && nh < anonThresh)
+            short: !isCensus && !isSrs && expected + 1e-9 < nh,
+            belowThreshold: expected + 1e-9 < anonThresh || (!isCensus && !isSrs && nh < anonThresh)
           };
         });
         const totalInvited = isSrs ? srsInvites : plans.reduce((a, plan) => a + plan.invites, 0);
         const expectedTotal = plans.reduce((a, plan) => a + plan.expected, 0);
         const failCount = plans.filter(plan => plan.belowThreshold).length;
-        const moe95 = isSrs ? Stats.moeFPC(nSum, Ntot, 0.95, trueP) : z * Math.sqrt(varSum);
-        const deff = isSrs ? 1 : sumNW2 / nSum;
-        return { method, alloc, plans, nSum, Ntot, trueP, moe95, deff, neff: nSum / deff, failCount, totalInvited, expectedTotal };
+        const moe95 = isCensus ? null : isSrs ? Stats.moeFPC(nSum, Ntot, 0.95, trueP) : z * Math.sqrt(varSum);
+        const deff = isCensus ? null : isSrs ? 1 : sumNW2 / nSum;
+        return { method, alloc, plans, nSum, Ntot, trueP, moe95, deff, neff: deff === null ? null : nSum / deff, failCount, totalInvited, expectedTotal };
       }
 
       function renderStrataInputTable() {
@@ -2153,20 +2270,23 @@
           const color = STRATA_COLORS[idx % STRATA_COLORS.length];
 
           const nameInput = el('input', {
-            type: 'text', value: s.name, 'aria-label': `第 ${idx + 1} 列據點名稱`,
+            type: 'text', value: s.name, 'aria-label': `第 ${idx + 1} 列分組名稱`,
             onChange: (e) => {
-              e.target.value = strataData[idx].name = e.target.value.trim() || ('據點 ' + (idx + 1));
+              e.target.value = s.name = e.target.value.trim() || ('分組 ' + (idx + 1));
               lastStratSimResult = null;
               renderStratified();
+              renderStratWeightInputs();
             }
           });
           const nInput = el('input', {
-            type: 'number', min: 10, max: 50000, step: 1, value: s.N,
+            type: 'number', min: 1, max: 50000, step: 1, value: s.N,
             'aria-label': `第 ${idx + 1} 列員工人數`,
             onChange: (e) => {
-              e.target.value = strataData[idx].N = Math.round(clamp(e.target.value, 10, 50000));
+              e.target.value = s.N = Math.round(clamp(e.target.value, 1, 50000));
+              if (s.replies > s.N) s.replies = null;
               lastStratSimResult = null;
               renderStratified();
+              renderStratWeightInputs();
             }
           });
           const pInput = el('input', {
@@ -2213,6 +2333,65 @@
         });
 
         tbody.replaceChildren(...rows);
+      }
+
+      function renderStratWeightInputs() {
+        const population = strataData.reduce((sum, s) => sum + s.N, 0);
+        const body = document.getElementById('stratWeightBody');
+        body.replaceChildren(...strataData.map((s, idx) => el('tr', null, [
+          el('td', { textContent: s.name }),
+          el('td', { textContent: fmtInt(s.N) }),
+          el('td', { textContent: fmtPct(s.N / population, 1) }),
+          el('td', null, el('input', {
+            type: 'number', min: 0, max: s.N, step: 1, value: s.replies ?? '',
+            placeholder: '填份數', 'aria-label': `第 ${idx + 1} 組 ${s.name} 實際回覆份數`,
+            onInput: (e) => {
+              const input = e.target;
+              s.replies = input.value && input.validity.valid ? input.valueAsNumber : null;
+              renderStratWeights();
+            },
+            onChange: (e) => {
+              const input = e.target;
+              if (input.value && !input.validity.valid) input.reportValidity();
+            }
+          })),
+          el('td', { 'data-stat': 'reply-share' }),
+          el('td', { 'data-stat': 'reply-weight' })
+        ])));
+        renderStratWeights();
+      }
+
+      function renderStratWeights() {
+        const N = strataData.reduce((sum, s) => sum + s.N, 0);
+        const n = strataData.reduce((sum, s) => sum + (s.replies || 0), 0);
+        const isComplete = strataData.every(s => s.replies != null);
+        const missingGroups = strataData.filter(s => s.replies === 0);
+        const canWeight = isComplete && missingGroups.length === 0;
+        const weights = strataData.map(s => canWeight ? (s.N / N) / (s.replies / n) : null);
+        const rows = document.getElementById('stratWeightBody').rows;
+        strataData.forEach((s, i) => {
+          rows[i].querySelector('[data-stat="reply-share"]').textContent = isComplete && n > 0 ? fmtPct(s.replies / n, 1) : '—';
+          rows[i].querySelector('[data-stat="reply-weight"]').textContent = canWeight ? fmtNum(weights[i]) + ' 倍' : '—';
+        });
+
+        const deff = canWeight ? Math.max(1, strataData.reduce((sum, s, i) => sum + s.replies * weights[i] ** 2, 0) / n) : null;
+        document.getElementById('stratWeightKpis').replaceChildren(
+          makeKpi('有效回覆總份數', isComplete ? fmtInt(n) + ' 份' : '—', '用同一題的實際有效份數計算', 'primary'),
+          makeKpi('最大相對權重', canWeight ? fmtNum(Math.max(...weights)) + ' 倍' : '—', '以平均每份權重為 1', 'teal'),
+          makeKpi('Kish DEFF', canWeight ? fmtNum(deff) : '—', '只計權重不均造成的精度損失', 'teal'),
+          makeKpi('等效樣本數', canWeight ? fmtNum(n / deff, 1) + ' 份' : '—', '回覆總份數 ÷ Kish DEFF', 'primary')
+        );
+        const message = document.getElementById('stratWeightMessage');
+        if (!isComplete) {
+          message.textContent = '請填每組的有效回覆份數，範圍從 0 到該組員工人數。尚未回收時，可以先帶入示範。';
+        } else if (!canWeight) {
+          message.textContent = `有 ${missingGroups.length} 組完全沒有回覆。請先追蹤這些群體，或評估是否有合理依據併組，再估計全公司結果。`;
+        } else {
+          const threshold = Number(document.getElementById('stratAnon').value);
+          const belowThreshold = strataData.filter(s => s.replies < threshold).length;
+          message.textContent = `本次共有 ${fmtInt(n)} 份回覆。考量權重差異後，精度約等效於 ${fmtNum(n / deff, 1)} 份等權重回覆。` +
+            (belowThreshold ? ` 有 ${belowThreshold} 組的實收份數少於設定的 ${threshold} 份門檻。` : ' 各組都達到設定的最低回覆份數。');
+        }
       }
 
       function renderStratDotMatrix(evalObj) {
@@ -2454,7 +2633,10 @@
       }
 
       function renderStratified(rebuildInput = false) {
-        if (rebuildInput) renderStrataInputTable();
+        if (rebuildInput) {
+          renderStrataInputTable();
+          renderStratWeightInputs();
+        }
         const Ntot = strataData.reduce((a, s) => a + s.N, 0);
         const totalNSlider = document.getElementById('stratTotalN');
         const priorTotalN = Number(totalNSlider.value);
@@ -2463,25 +2645,30 @@
         totalNSlider.value = clamp(priorTotalN, Number(totalNSlider.min), Number(totalNSlider.max));
         const { totalN, method, minFloor, anonThresh } = getStratSettings();
         const isSrs = method === 'srs';
+        const isCensus = method === 'census';
+        ['stratBudgetControl', 'stratMethodControl', 'stratFloorControl', 'stratCompareCard', 'stratSimCard', 'btnRunStratSim', 'btnRedrawDots'].forEach(id => {
+          document.getElementById(id).hidden = isCensus;
+        });
+
         const labels = {
-          srs: '全公司一起抽', proportional: '按人數比例分層', equal: '各據點份數相近', neyman: '奈曼配置', hybrid: '先保留各據點份數'
+          census: '全員邀請', srs: '全公司一起抽', proportional: '按人數比例分層', equal: '各組份數相近', neyman: '奈曼配置', hybrid: '先保留各組份數'
         };
-        document.getElementById('stratTotalNVal').textContent = fmtInt(totalN) + ' 人';
+        document.getElementById('stratTotalNVal').textContent = fmtInt(totalN) + ' 份';
         document.getElementById('stratMethodBadge').textContent = labels[method];
-        document.getElementById('stratMinNVal').textContent = minFloor + ' 人';
-        document.getElementById('stratAnonVal').textContent = anonThresh + ' 人';
+        document.getElementById('stratMinNVal').textContent = minFloor + ' 份';
+        document.getElementById('stratAnonVal').textContent = anonThresh + ' 份';
 
         const methodsList = [
-          { id: 'srs', name: '1. 簡單隨機抽樣 (SRS)', useCase: '主要看全公司，接受各據點抽到的人數每次不同' },
-          { id: 'proportional', name: '2. 按比例分層配置', useCase: '希望樣本的據點比例接近員工組成' },
-          { id: 'equal', name: '3. 均等分層配置', useCase: '各據點都要有相近的目標份數' },
-          { id: 'neyman', name: '4. 奈曼最適配置 (Neyman)', useCase: '各據點的滿意度有合理估計，偏重全公司精度' },
-          { id: 'hybrid', name: '5. HR 策略保底混合', useCase: '小據點需要更多份數，再把剩下的份數按比例分配' }
+          { id: 'srs', name: '1. 簡單隨機抽樣 (SRS)', useCase: '主要看全公司，接受各組抽到的人數每次不同' },
+          { id: 'proportional', name: '2. 按比例分層配置', useCase: '希望各組的樣本比例接近員工組成' },
+          { id: 'equal', name: '3. 均等分層配置', useCase: '各組都要有相近的目標份數' },
+          { id: 'neyman', name: '4. 奈曼最適配置 (Neyman)', useCase: '各組的滿意度有合理估計，偏重全公司精度' },
+          { id: 'hybrid', name: '5. HR 策略保底混合', useCase: '小組需要更多份數，再把剩下的份數按比例分配' }
         ];
 
         const evals = {};
         methodsList.forEach(m => { evals[m.id] = evaluateStrategy(m.id, totalN, minFloor, anonThresh); });
-        const cur = evals[method];
+        const cur = isCensus ? evaluateStrategy(method, totalN, minFloor, anonThresh) : evals[method];
         const srsEval = evals.srs;
 
         document.getElementById('stratTrueMeanBadge').textContent = '情境中的全公司滿意度 ' + fmtPct(cur.trueP, 1);
@@ -2489,18 +2676,24 @@
         const totalShort = cur.expectedTotal + 1e-9 < cur.nSum;
         document.getElementById('stratKpis').replaceChildren(
           makeKpi('規劃邀請人數', fmtInt(cur.totalInvited) + ' 人', '按目前設定的回收率估算', 'primary'),
-          makeKpi('預估回收份數', fmtInt(cur.expectedTotal) + ' 份', `目標 ${fmtInt(cur.nSum)} 份`, totalShort || shortPlans ? 'amber' : 'teal'),
-          makeKpi('預計未達門檻的據點', cur.failCount + ' / ' + strataData.length, `每據點門檻 ${anonThresh} 份`, cur.failCount ? 'amber' : 'teal'),
-          makeKpi('達目標時的 95% 抽樣誤差', '±' + fmtPoints(cur.moe95), '只計抽樣波動。須收足且回覆具有代表性。', 'primary')
+          makeKpi('預估回收份數', fmtInt(cur.expectedTotal) + ' 份', isCensus ? '依各組設定的回收率估算' : `目標 ${fmtInt(cur.nSum)} 份`, !isCensus && (totalShort || shortPlans) ? 'amber' : 'teal'),
+          makeKpi('預計未達門檻的組數', cur.failCount + ' / ' + strataData.length, `每組門檻 ${anonThresh} 份`, cur.failCount ? 'amber' : 'teal'),
+          makeKpi('達目標時的 95% 抽樣誤差', isCensus ? '—' : '±' + fmtPoints(cur.moe95), isCensus ? '全員獲邀。結果要看實際有哪些人回覆。' : '大樣本近似。須收足且回覆具有代表性。', 'primary')
         );
         const planInsight = document.getElementById('stratPlanInsight');
-        if (isSrs) {
-          planInsight.textContent = '全公司共用一份名單隨機抽。各據點的規劃數字是平均預期，每次抽中和回覆的人數都會變動。如果各據點回收率不同，直接把回覆平均可能偏向回收較多的據點。' +
+        if (isCensus) {
+          planInsight.textContent = '所有人都會收到邀請。全員都回答時，這份結果涵蓋整份名單；只回一部分時，先看哪些組回覆不足，再評估加權和後續追蹤。';
+        } else if (isSrs) {
+          planInsight.textContent = '全公司共用一份名單隨機抽。各組的規劃數字是平均預期，每次抽中和回覆的人數都會變動。如果各組回收率不同，直接把回覆平均可能偏向回收較多的組。' +
             (totalShort ? ' 以目前的回收率，即使全員獲邀，預估回收仍低於目標。' : '');
         } else {
           planInsight.textContent = shortPlans
-            ? `有 ${shortPlans} 個據點即使全員獲邀，預估回收仍低於各自目標。請看下表的差距，評估提高回收率或調整目標。其他據點多回幾份，也補不了這些據點缺少的意見。`
-            : '依各據點的回收率估算邀請人數，並在各據點的名單內隨機抽。回收後先看各據點收到幾份，再依原本的員工占比彙總全公司結果。';
+            ? `有 ${shortPlans} 組即使全員獲邀，預估回收仍低於各自目標。請看下表的差距，評估提高回收率或調整目標。其他組多回幾份，也補不了這些組缺少的意見。`
+            : '依各組的回收率估算邀請人數，並在各組的名單內隨機抽。回收後先看各組收到幾份，再依原本的員工占比彙總全公司結果。';
+          if (method === 'hybrid') {
+            const belowFloor = cur.plans.filter(plan => plan.nh < minFloor).length;
+            if (belowFloor) planInsight.textContent += ` 有 ${belowFloor} 組的目標配額低於設定的 ${minFloor} 份，請檢查各組人數與總預算。`;
+          }
         }
 
         // 五種策略對比表
@@ -2515,15 +2708,15 @@
             el('td', { textContent: m.id === 'srs' ? '基準' : srsEval.moe95 === 0 ? '—' : (reduction >= 0 ? '↓ 降低 ' + reduction.toFixed(1) + '%' : '↑ 增加 ' + Math.abs(reduction).toFixed(1) + '%') }),
             el('td', { textContent: fmtNum(ev.deff, 2) }),
             el('td', { textContent: fmtInt(ev.neff) + ' 人' }),
-            el('td', null, el('span', { className: 'badge ' + (ev.failCount === 0 ? 'ok' : 'err'), textContent: ev.failCount === 0 ? '預計全數達標' : ev.failCount + ' 個據點' })),
+            el('td', null, el('span', { className: 'badge ' + (ev.failCount === 0 ? 'ok' : 'err'), textContent: ev.failCount === 0 ? '預計全數達標' : ev.failCount + ' 組' })),
             el('td', { textContent: fmtInt(ev.totalInvited) + ' 人' }),
             el('td', { style: { textAlign: 'left', fontSize: '0.8rem' }, textContent: m.useCase })
           ]);
           return tr;
         }));
 
-        // 各據點明細表
-        document.getElementById('stratDetailTitle').textContent = `各據點規劃 · ${labels[method]}`;
+        // 各組明細表
+        document.getElementById('stratDetailTitle').textContent = `各組規劃 · ${labels[method]}`;
         document.getElementById('stratCountHeading').textContent = isSrs ? '理想抽樣人數（平均）' : '目標回收份數';
         const detBody = document.getElementById('stratDetailBody');
         const detRows = strataData.map((s, i) => {
@@ -2540,25 +2733,25 @@
           return el('tr', null, [
             el('td', { textContent: s.name }),
             el('td', { textContent: fmtInt(s.N) }),
-            el('td', { style: { fontWeight: 700, color: '#1d4ed8' }, textContent: isSrs ? fmtNum(plan.nh, 1) : fmtInt(plan.nh) }),
+            el('td', { style: { fontWeight: 700, color: '#1d4ed8' }, textContent: isCensus ? '—' : isSrs ? fmtNum(plan.nh, 1) : fmtInt(plan.nh) }),
             el('td', { textContent: isSrs ? fmtNum(plan.invites, 1) : fmtInt(plan.invites) + (plan.invites === s.N ? '（全員）' : '') }),
             el('td', { textContent: fmtNum(plan.expected, 1) }),
             el('td', null, el('span', { className: 'badge ' + statusCls, textContent: statusText })),
             el('td', { textContent: s.r + '%' }),
             el('td', { textContent: fmtPct(plan.share, 1) }),
-            el('td', { textContent: plan.moe === null ? '—' : '±' + (plan.moe * 100).toFixed(1) })
+            el('td', { textContent: plan.moe === null || (plan.nh < 10 && plan.nh < s.N) ? '—' : '±' + (plan.moe * 100).toFixed(1) })
           ]);
         });
         detRows.push(el('tr', { className: 'total-row' }, [
           el('td', { textContent: '全公司' }),
           el('td', { textContent: fmtInt(Ntot) }),
-          el('td', { textContent: fmtInt(cur.nSum) + ' 份' }),
+          el('td', { textContent: isCensus ? '—' : fmtInt(cur.nSum) + ' 份' }),
           el('td', { textContent: fmtInt(cur.totalInvited) + ' 人' }),
           el('td', { textContent: fmtInt(cur.expectedTotal) + ' 份' }),
-          el('td', { textContent: cur.failCount === 0 ? '預計全數達門檻' : cur.failCount + ' 個據點低於門檻' }),
+          el('td', { textContent: cur.failCount === 0 ? '預計全數達門檻' : cur.failCount + ' 組低於門檻' }),
           el('td', { textContent: '—' }),
           el('td', { textContent: '100%' }),
-          el('td', { textContent: '±' + (cur.moe95 * 100).toFixed(2) })
+          el('td', { textContent: cur.moe95 === null ? '—' : '±' + (cur.moe95 * 100).toFixed(2) })
         ]));
         detBody.replaceChildren(...detRows);
 
@@ -2566,18 +2759,56 @@
         renderStratSimChart();
       }
 
-      document.getElementById('btnPresetMNC').addEventListener('click', () => { strataData = PRESETS.mnc.map(x => ({ ...x })); lastStratSimResult = null; renderStratified(true); });
-      document.getElementById('btnPresetHQ').addEventListener('click', () => { strataData = PRESETS.hq.map(x => ({ ...x })); lastStratSimResult = null; renderStratified(true); });
-      document.getElementById('btnPresetDivergent').addEventListener('click', () => { strataData = PRESETS.divergent.map(x => ({ ...x })); lastStratSimResult = null; renderStratified(true); });
+      const surveyScenarioButtons = document.querySelectorAll('[data-survey-scenario]');
+
+      function loadSurveyScenario(key) {
+        strataData = groupSurveyExample(key);
+        document.getElementById('stratMethod').value = key === 'all' ? 'census'
+          : key === 'region' ? 'proportional' : 'hybrid';
+        document.getElementById('stratScenarioSummary').textContent = SURVEY_SCENARIOS[key].note;
+        surveyScenarioButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.surveyScenario === key)));
+        lastStratSimResult = null;
+        renderStratified(true);
+      }
+
+      surveyScenarioButtons.forEach(btn => {
+        btn.addEventListener('click', () => loadSurveyScenario(btn.dataset.surveyScenario));
+      });
+      document.getElementById('btnPresetRegion').addEventListener('click', () => loadSurveyScenario('region'));
+      for (const [buttonId, preset] of Object.entries({ btnPresetMNC: 'mnc', btnPresetHQ: 'hq', btnPresetDivergent: 'divergent' })) {
+        document.getElementById(buttonId).addEventListener('click', () => {
+          strataData = PRESETS[preset].map(s => ({ ...s }));
+          if (getStratSettings().method === 'census') document.getElementById('stratMethod').value = 'proportional';
+          surveyScenarioButtons.forEach(btn => btn.setAttribute('aria-pressed', 'false'));
+          document.getElementById('stratScenarioSummary').textContent = '目前使用下方載入的範例資料。';
+          lastStratSimResult = null;
+          renderStratified(true);
+        });
+      }
+
+      document.getElementById('btnDemoWeights').addEventListener('click', () => {
+        const { totalN, method, minFloor, anonThresh } = getStratSettings();
+        const { plans } = evaluateStrategy(method, totalN, minFloor, anonThresh);
+        const isRegionExample = strataData.length === 2 && strataData[0].N === 900 && strataData[1].N === 100;
+        strataData.forEach((s, i) => {
+          s.replies = isRegionExample ? [95, 5][i] : Math.floor(plans[i].expected);
+        });
+        renderStratWeightInputs();
+      });
+      document.getElementById('btnClearWeights').addEventListener('click', () => {
+        strataData.forEach(s => { s.replies = null; });
+        renderStratWeightInputs();
+      });
       document.getElementById('btnAddStratum').addEventListener('click', () => {
         if (strataData.length >= 10) return;
-        strataData.push({ name: '新海外據點 ' + (strataData.length + 1), N: 150, p: 65, r: 45 });
+        strataData.push({ name: '新分組 ' + (strataData.length + 1), N: 150, p: 50, r: 50 });
         lastStratSimResult = null;
         renderStratified(true);
       });
       ['stratTotalN', 'stratMethod', 'stratMinN', 'stratAnon'].forEach(id => {
         document.getElementById(id).addEventListener('input', () => { lastStratSimResult = null; renderStratified(); });
       });
+      document.getElementById('stratAnon').addEventListener('input', renderStratWeights);
       document.getElementById('btnRunStratSim').addEventListener('click', runStratifiedMonteCarlo);
       document.getElementById('btnRedrawDots').addEventListener('click', () => renderStratified());
       document.getElementById('btnExportStratCsv').addEventListener('click', () => {
@@ -2585,18 +2816,19 @@
         const cur = evaluateStrategy(method, totalN, minFloor, anonThresh);
 
         const isSrs = method === 'srs';
-        const header = ['據點', '員工人數', '假設滿意度(%)', isSrs ? '理想抽樣人數(平均)' : '目標回收份數',
+        const isCensus = method === 'census';
+        const header = ['分組', '員工人數', '假設滿意度(%)', isSrs ? '理想抽樣人數(平均)' : '目標回收份數',
           '規劃邀請人數', '預估回收份數', '預估回收率(%)', '員工占比(%)', '達標時的95%抽樣誤差(百分點)', '達標時的相對加權係數'];
         const csvLines = [header.join(',')];
         strataData.forEach((s, i) => {
           const plan = cur.plans[i];
-          // 有些試算表會把以公式符號開頭的據點名稱當成公式。
+          // 有些試算表會把以公式符號開頭的組數名稱當成公式。
           const name = /^[\s]*[=+@-]/.test(s.name) ? "'" + s.name : s.name;
           const safeName = '"' + name.replace(/"/g, '""') + '"';
-          csvLines.push([safeName, s.N, s.p, plan.nh.toFixed(isSrs ? 1 : 0),
+          csvLines.push([safeName, s.N, s.p, isCensus ? '' : plan.nh.toFixed(isSrs ? 1 : 0),
             plan.invites.toFixed(isSrs ? 1 : 0), plan.expected.toFixed(1), s.r,
-            (100 * plan.share).toFixed(1), plan.moe === null ? '' : (100 * plan.moe).toFixed(2),
-            isSrs ? '' : plan.weight.toFixed(3)].join(','));
+            (100 * plan.share).toFixed(1), plan.moe === null || (plan.nh < 10 && plan.nh < s.N) ? '' : (100 * plan.moe).toFixed(2),
+            isSrs || isCensus ? '' : plan.weight.toFixed(3)].join(','));
         });
         const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -3581,14 +3813,12 @@
         document.getElementById('binThresh').value = 60;
         binState.sims = [];
 
-        strataData = PRESETS.mnc.map(x => ({ ...x }));
         const stratSlider = document.getElementById('stratTotalN');
         stratSlider.max = 3000;
-        stratSlider.value = 500;
-        document.getElementById('stratMethod').value = 'hybrid';
+        stratSlider.value = 100;
         document.getElementById('stratMinN').value = 50;
         document.getElementById('stratAnon').value = 30;
-        lastStratSimResult = null;
+        loadSurveyScenario('region');
 
         document.getElementById('ssPopInput').value = 5000;
         document.getElementById('ssPopSlider').value = 3.699;
@@ -3618,7 +3848,6 @@
         document.querySelector('[name="intro-allocation"][value="90"]').checked = true;
         renderIntroExample();
         renderBinomial();
-        renderStratified(true);
         renderSampleSize();
         renderHypothesis();
         renderPower();
@@ -3629,7 +3858,7 @@
 
       // 初次載入即初始化所有模組，確保任意切換立即可用
       renderBinomial();
-      renderStratified(true);
+      loadSurveyScenario('region');
       renderSampleSize();
       renderHypothesis();
       renderPower();
